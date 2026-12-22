@@ -42,7 +42,7 @@ export function swanSprite(swan, rects) {
   const { x, y, heading } = swan;
   const name = pose(swan);
   const rise = Math.round(swan.risen * LEGS + swan.height) - (name.startsWith('fly') ? WING_DROP : 0);
-  const rect = rects[`swan-${name}`];
+  const rect = rects[`${swan.black ? 'black' : 'swan'}-${name}`];
   return {
     rect,
     x: x - rect.w / 2,

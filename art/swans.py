@@ -488,10 +488,25 @@ def recolor(sp, m):
 BLACK = {"s4": "b2", "s3": "b1", "s2": "b0", "s1": "b0", "blk": "red", "ok": "red", "oh": "red"}
 
 
-def black():
-    o = recolor(swim(), BLACK)
-    o[5, 10] = I["ye"]
-    o[7:9, 6] = I["s4"]
+def black(sp, awake=True):
+    """The same swan in black, with a red face, a yellow eye behind it and a white bar near the tip of the beak."""
+    o = recolor(sp, BLACK)
+    ys, xs = np.nonzero(sp == I["blk"])
+    if not len(ys):
+        return o
+    beak_ys, beak_xs = np.nonzero((sp == I["ok"]) | (sp == I["oh"]))
+    face, tip = xs[ys == ys.max()], beak_xs[beak_ys == beak_ys.max()]
+    middle, bottom = beak_xs.mean(), beak_ys.max()
+    if face[0] < middle < face[-1]:
+        o[ys.max(), face[[0, -1]]] = I["ye"]
+        o[bottom, tip] = I["s4"]
+        return o
+    if awake:
+        o[ys.max(), face[-1] + 1 if middle < face[0] else face[0] - 1] = I["ye"]
+    bar = tip[len(tip) // 2]
+    o[bottom, bar] = I["s4"]
+    if o[bottom + 1, bar] == 255:
+        o[bottom + 1, bar] = I["s4"]
     return o
 
 
@@ -540,7 +555,7 @@ if __name__ == "__main__":
     out = Path(__file__).parent / "out"
     out.mkdir(exist_ok=True)
     rows = (
-        [view() for view, _, _ in VIEWS.values()] + [preen(0), preen(1), sleep(), dip(), dunk(), dunk(1), walk(), black()],
+        [view() for view, _, _ in VIEWS.values()] + [preen(0), preen(1), sleep(), dip(), dunk(), dunk(1), walk(), black(swim())],
         [turned for name in VIEWS for turned in looks(name)],
     )
     sheet = np.full((44 * len(rows), 43 * max(map(len, rows))), I["w2"], np.uint8)

@@ -9,6 +9,7 @@ import { BANK, WATER, fits, stands, zoneAt } from './zones.js';
 export const SPLASH_LASTS = 0.45;
 
 const MAX_SWANS = 40;
+const BLACK_ONES = 1 / 20;
 const THROWN_UP = 14;
 const DRIPS = 6;
 const KICKED_UP = 3;
@@ -68,6 +69,7 @@ export function updatePond(pond, seconds, night = 0) {
 
 function spawn(pond, { x, y }, heading) {
   const swan = createSwan(x, y, heading, createRandom(pond.random() * 2 ** 32));
+  swan.black = pond.random() < BLACK_ONES;
   pond.swans.push(swan);
   return swan;
 }

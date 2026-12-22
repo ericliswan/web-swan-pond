@@ -49,6 +49,8 @@ def sprites(petal_spots):
         drawn[f"swan-land-{i}"] = land(i)
     for i in range(3):
         drawn[f"swan-fly-{i}"] = fly(i)
+    for name in [name for name in drawn if name.startswith("swan-")]:
+        drawn[name.replace("swan", "black")] = black(drawn[name], awake=name != "swan-sleep")
     for i in range(3):
         drawn[f"droplet-{i + 1}"] = droplet(i + 1)
         drawn[f"kick-{i}"] = kick(i)

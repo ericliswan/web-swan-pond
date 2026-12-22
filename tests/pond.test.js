@@ -179,3 +179,10 @@ test('the 41st swan makes the oldest one fly off, and a full pond keeps going', 
     for (const other of pond.swans.slice(n + 1)) assert.ok(distance(swan, other) > 35.9);
   });
 });
+
+test('about 1 swan in 20 is black', () => {
+  const random = createRandom(1);
+  let black = 0;
+  for (let i = 0; i < 500; i++) black += createPond(zones, random, 4).swans.filter((swan) => swan.black).length;
+  assert.ok(black > 70 && black < 130, `${black} in 2000`);
+});

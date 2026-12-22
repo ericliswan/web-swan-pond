@@ -246,7 +246,7 @@ def swans(im):
     rings(im, 316, 212, 20, (17, 25, 34, 44))
     # wake
     put(im, sleep(), 150, 136, seed=5)
-    put(im, black(), 301, 140, seed=7, flip=True)
+    put(im, black(swim()), 301, 140, seed=7, flip=True)
     put(im, swim(), 206, 168, seed=2)
     put(im, dunk(), 296, 212, seed=9, ref_h=0.4)
     a = np.array(im)
