@@ -1,0 +1,121 @@
+# Swan pond spec
+
+A full-screen, animated pixel-art pond. Click anywhere and a swan appears, then wanders around and does its own thing. The pond is bright teal during the visitor's day and dark and moody at night.
+
+The approved look is in `docs/target-day.png` and `docs/target-night.png`. When the site and those pictures disagree, the pictures win.
+
+## What a visitor sees
+
+1. The pond fills the window. Two swans are already swimming.
+2. A small line of text says "click the pond". It fades after the first click and stays gone on later visits.
+3. Clicking water drops a swan in with a splash. Clicking the bank makes one appear on land. Clicking a rock or thick plants does nothing.
+4. Swans live on their own from there. At 40 swans, the oldest flies away to make room.
+5. About 1 swan in 20 is black.
+
+There are no accounts, no messages and no saved swans. Every visitor gets their own pond, and a refresh starts it over.
+
+## Tech
+
+- Plain JavaScript modules, WebGL2 and one canvas. No engine, no dependencies, no build step.
+- Python is only used offline, to draw the art into image files.
+- Hosted on GitHub Pages.
+- Pond logic (`src/sim/`) never touches the DOM or WebGL, so it can be tested with `node --test`.
+
+```
+index.html
+src/
+  main.js          start-up and the frame loop
+  clock.js         day or night, and the blend between them
+  render/          WebGL: index buffer, water, sprites, palette pass
+  sim/             pond state: swans, zones, lilies, ripples
+assets/            images exported from art/
+art/               Python that draws the art
+tests/
+docs/              the approved stills
+```
+
+## Rendering
+
+Everything is drawn as **palette numbers**, and colour is only added at the very end. This is what makes day and night cheap.
+
+1. **Water pass.** A shader fills a small 480x270 buffer (`R8`) with palette numbers.
+2. **Sprite pass.** Banks, lilies, reflections, swans and grass are drawn into the same buffer. Index 255 is transparent, so discard it. Blending stays off.
+3. **Palette pass.** Look up each number in the palette texture and scale up to the screen with nearest-neighbour.
+
+Rules:
+
+- Scale by whole numbers only, measured in device pixels. Use the smallest scale that covers the window, then crop evenly.
+- Round positions to whole pixels when drawing. Keep decimals in the simulation.
+- Never scale or rotate a sprite. Mirroring is fine.
+- Load index images with colour-space conversion and premultiplied alpha turned off, or the numbers will be corrupted.
+
+Draw order: water, reflections, ripples, far bank, then lilies and swans sorted by their y position, then near bank, then front grass.
+
+### Water
+
+Port `water()` from `art/draw.py` to the shader. Export its random tables to a texture so the result matches the still.
+
+- Water updates 10 times a second. Swans move at full frame rate.
+- To animate the light lines, move each cell's point around a small circle, each with its own starting angle. Lines should drift and re-form, never slide across the screen as one sheet.
+- Lines should be soft and curvy, and break up often. In the approved still some look like branches. Fix that here.
+- Tree reflections near the far bank wobble sideways, one row at a time.
+
+### Reflections and ripples
+
+- A swan's reflection is its own sprite, flipped, squashed to about 60% height, shifted sideways in rows and drawn in water colours. Squashing here means skipping rows, so the pixel grid holds.
+- Ripples are flat rings, about 0.36 as tall as they are wide, drawn as broken dashes. They grow and then fade by losing dashes, since there is no transparency.
+
+## Day and night
+
+- Day is 6:00 to 18:00 on the visitor's own clock. Both times are constants in `src/clock.js`.
+- No location permission, no network request.
+- The change takes 60 seconds at each end if the page is open. Blend the two palettes in 16 steps so it still feels like pixel art.
+- Check the clock every 30 seconds, and again when the tab becomes visible.
+- `?time=day` and `?time=night` force a palette, for testing and for sharing screenshots.
+
+## Zones
+
+`assets/zones.png` is a hidden 480x270 map:
+
+| Value | Meaning | Swans can |
+|---|---|---|
+| 0 | Water | swim, land, dunk |
+| 1 | Bank | walk, spawn |
+| 2 | Blocked (rock, thick plants) | nothing |
+
+Swans may cross between water and bank only where the two touch. Lilies are soft: swans push them, and they drift back to where they started.
+
+## Swans
+
+Each swan has a position, a heading (8 directions, drawn as 5 and mirrored), a state, a time left in that state, and a random seed for personality.
+
+| State | Where | Lasts | Notes |
+|---|---|---|---|
+| glide | water | 3 to 8 s | slow drift, 6 px/s |
+| paddle | water | 2 to 6 s | 16 px/s, leaves a wake |
+| waddle | bank | 2 to 5 s | 8 px/s, body rocks by 1 px |
+| idle | both | 1 to 4 s | looks around |
+| preen | both | 2 to 5 s | |
+| dunk | water | 2 to 3 s | bum up, droplets, ripples when it comes back up |
+| nap | both | 10 to 30 s | head tucked; more likely at night |
+| follow | water | 5 to 15 s | trails another swan about 45 px behind |
+| arrive | both | 0.6 s | splash on water, small hop on land |
+| leave | both | until off screen | takes off and flies away |
+
+- When a state runs out, pick the next one by weighted chance.
+- Swans steer around rocks, screen edges and each other. They turn one direction step at a time and never snap around.
+- Up-and-down movement is half speed, because the pond is seen at an angle.
+- All randomness comes from a seeded generator passed in, so tests can repeat a run exactly.
+
+## Phones, speed and access
+
+- 60 frames a second with 40 swans on a mid-range phone.
+- Pause when the tab is hidden, and don't fast-forward on return.
+- Portrait phones need their own taller scene (about 240x430), since a cropped wide scene only shows one or two swans.
+- With reduced motion turned on, water updates twice a second and the plants stay still.
+- Space or Enter adds a swan in a random open spot. The canvas has a text description.
+- If WebGL2 is missing, show the still picture for the time of day.
+
+## Not in version 1
+
+Sound, saved ponds, shared ponds, naming swans, feeding, seasons, weather, cygnets.

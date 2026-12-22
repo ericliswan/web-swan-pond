@@ -1,0 +1,131 @@
+# Roadmap
+
+Each box is one commit. The text after the box is a suggested commit message. Tick the box in the same commit that does the work.
+
+If a box turns out to be two jobs, split it. If a bug turns up later, its fix gets its own commit.
+
+## 1. Set up
+
+- [x] Add spec, roadmap and approved stills
+- [ ] Add README with a screenshot and how to run it
+- [ ] Add index.html with a full-window canvas
+- [ ] Add a first test and run tests on every push
+- [ ] Deploy to GitHub Pages from main
+
+**Done when:** a blank page is live at a public link.
+
+## 2. Art files
+
+- [ ] Split the scene script into separate layers: far bank, near bank, front grass
+- [ ] Export layers as palette-number images
+- [ ] Export the day and night palettes as one small image
+- [ ] Export lily pads, lotuses and petals as sprites
+- [ ] Export the zone map for water, bank and rock
+- [ ] Export the water noise tables
+- [ ] Check that the exported layers rebuild the approved still
+
+**Done when:** one command regenerates everything in `assets/`.
+
+## 3. Pixels on screen
+
+- [ ] Set up WebGL2 with a 480x270 index buffer
+- [ ] Add the palette pass
+- [ ] Scale by whole numbers and crop to cover the window
+- [ ] Draw the far bank, near bank and grass layers
+- [ ] Handle window resizing and high-density screens
+
+**Done when:** the banks look sharp at any window size, over flat teal water.
+
+## 4. Water
+
+- [ ] Port the water base tones to a shader
+- [ ] Add the light lines
+- [ ] Animate the light lines at 10 updates a second
+- [ ] Soften the light lines so they stop looking like branches
+- [ ] Add wobbling tree reflections
+- [ ] Add the foam line along the shore
+
+**Done when:** you could happily watch the empty pond for a minute.
+
+## 5. Day and night
+
+- [ ] Pick day or night from the visitor's clock
+- [ ] Test the clock around 6:00, 18:00 and midnight
+- [ ] Blend between palettes in 16 steps
+- [ ] Add ?time=day and ?time=night
+- [ ] Tune the night palette on the live site
+
+**Done when:** changing your computer's clock changes the pond.
+
+## 6. One swan
+
+- [ ] Draw the sprite pass with transparency and mirroring
+- [ ] Export the side-view swan and show it on the water
+- [ ] Draw the front, back and two diagonal views
+- [ ] Add paddle frames
+- [ ] Move a swan across the pond with smooth turning
+- [ ] Add its reflection
+- [ ] Add ripples and a wake
+
+**Done when:** a single swan crossing the pond looks good enough to post.
+
+## 7. Swan behaviour
+
+- [ ] Add the seeded random generator
+- [ ] Add the state machine with glide, paddle and idle
+- [ ] Keep swans inside their zones, with tests
+- [ ] Steer around rocks and other swans
+- [ ] Add preening
+- [ ] Redraw the dunking swan with a rounder, fluffier bum
+- [ ] Add dunking with droplets
+- [ ] Add napping, more often at night
+- [ ] Add walking on the bank, and getting in and out of the water
+- [ ] Add following
+
+**Done when:** five swans left alone for ten minutes never get stuck or overlap badly.
+
+## 8. Clicking
+
+- [ ] Turn a click into a pond position, with tests for cropping
+- [ ] Spawn a swan with a splash on water
+- [ ] Spawn a swan with a hop on the bank
+- [ ] Sort swans and lilies by depth
+- [ ] Add the flying-away animation and the 40-swan limit
+- [ ] Add the rare black swan
+- [ ] Start with two swans and a "click the pond" hint
+- [ ] Add Space and Enter for keyboard users
+
+**Done when:** a friend can use it without being told anything.
+
+## 9. A livelier pond
+
+- [ ] Make lilies bob and get nudged by swans
+- [ ] Drift petals across the water
+- [ ] Sway the grass, ferns and cattails
+- [ ] Fill out the bottom of the scene with taller grass and more lilies
+- [ ] Add small random ripples
+- [ ] Add fireflies at night
+
+**Done when:** something small is always moving somewhere.
+
+## 10. Phones and speed
+
+- [ ] Add a portrait scene for phones
+- [ ] Pause when the tab is hidden
+- [ ] Respect reduced motion
+- [ ] Fall back to a still picture without WebGL2
+- [ ] Hit 60 frames a second with 40 swans on a phone
+
+**Done when:** it runs smoothly on your phone and a friend's older one.
+
+## 11. Ship it
+
+- [ ] Add a page title, icon and link preview image
+- [ ] Record a short loop for the README
+- [ ] Write how it works: palette numbers, water and swan states
+- [ ] Add a license
+- [ ] Tag v1.0.0
+
+## Ideas for later
+
+Cygnets, honking when you click a swan, sound, rain, cherry blossom season, bread.
