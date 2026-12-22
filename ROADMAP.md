@@ -19,7 +19,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 - [x] Split the scene script into separate layers: far bank, near bank, front grass
 - [x] Export layers as palette-number images
 - [x] Export the day and night palettes as one small image
-- [ ] Export lily pads, lotuses and petals as sprites
+- [x] Export lily pads, lotuses and petals as sprites
 - [ ] Export the zone map for water, bank and rock
 - [ ] Export the water noise tables
 - [ ] Check that the exported layers rebuild the approved still

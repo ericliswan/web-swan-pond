@@ -1,5 +1,6 @@
 """Write the files the site loads into assets/."""
 
+import json
 from pathlib import Path
 
 from scene import *
@@ -11,9 +12,46 @@ def save(name, a):
     Image.fromarray(a).save(ASSETS / f"{name}.png", optimize=True)
 
 
+def pad_sprite(p):
+    im = Image.new("L", (W, H), 255)
+    pad(ImageDraw.Draw(im), *p)
+    a = np.array(im)
+    ys, xs = np.nonzero(a != 255)
+    x, y = int(xs.min()), int(ys.min())
+    return a[y : ys.max() + 1, x : xs.max() + 1], x, y
+
+
+def lotus_sprite():
+    im = Image.new("L", (len(LOTUS[0]), len(LOTUS)), 255)
+    stamp(im, LOTUS, LOTUS_KEY, 0, 0)
+    return np.array(im)
+
+
+def sprites(petal_spots):
+    drawn = {"lotus": lotus_sprite(), "petal": PETAL}
+    placed = []
+    for i, p in enumerate(PADS):
+        drawn[f"pad-{i}"], x, y = pad_sprite(p)
+        placed.append({"sprite": f"pad-{i}", "x": x, "y": y, "flip": False})
+    placed += [{"sprite": "lotus", "x": x, "y": y, "flip": bool(f)} for x, y, f in LOTUSES]
+    placed += [{"sprite": "petal", "x": x, "y": y, "flip": False} for x, y in petal_spots]
+
+    sheet = np.full((max(len(a) for a in drawn.values()), sum(a.shape[1] for a in drawn.values())), 255, np.uint8)
+    rects = {}
+    x = 0
+    for name, a in drawn.items():
+        h, w = a.shape
+        over(sheet, a, x)
+        rects[name] = {"x": x, "y": 0, "w": w, "h": h}
+        x += w
+    save("sprites", sheet)
+    (ASSETS / "sprites.json").write_text(json.dumps({"sprites": rects, "placed": placed}))
+
+
 if __name__ == "__main__":
     ASSETS.mkdir(exist_ok=True)
-    rnd = random.Random(4)
-    for name, a in layers(rnd).items():
+    _, parts, petal_spots = build()
+    for name, a in parts.items():
         save(name, a)
     save("palette", np.stack([pal(0), pal(1)]))
+    sprites(petal_spots)

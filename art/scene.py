@@ -227,15 +227,16 @@ PADS = (
     (243, 240, 4, 4, 2),
 )
 LOTUSES = ((42, 172, 0), (441, 166, 1), (366, 102, 0))
+LOTUS_KEY = {"1": "k1", "2": "k2", "3": "k3", "y": "ye"}
+PETAL = np.array([[I["k3"], I["k2"]]], np.uint8)
 
 
 def pads(im):
     d = ImageDraw.Draw(im)
     for p in PADS:
         pad(d, *p)
-    key = {"1": "k1", "2": "k2", "3": "k3", "y": "ye"}
     for x, y, f in LOTUSES:
-        stamp(im, LOTUS, key, x, y, f)
+        stamp(im, LOTUS, LOTUS_KEY, x, y, f)
 
 
 def swans(im):
@@ -257,11 +258,13 @@ def swans(im):
 
 
 def petals(rnd, a):
+    spots = []
     for _ in range(60):
         x, y = rnd.randint(0, W - 3), rnd.randint(72, H - 10)
         if iswater(a[y, x]) and iswater(a[y, x + 1]):
-            a[y, x] = I["k3"]
-            a[y, x + 1] = I["k2"]
+            over(a, PETAL, x, y)
+            spots.append((x, y))
+    return spots
 
 
 def layers(rnd):
@@ -286,8 +289,7 @@ def build():
     put(im, walk(), 408, 240, wl=36, refl=False)
     a = np.array(im)
     over(a, parts["front-grass"])
-    petals(rnd, a)
-    return a
+    return a, parts, petals(rnd, a)
 
 
 if __name__ == "__main__":
@@ -295,7 +297,7 @@ if __name__ == "__main__":
 
     out = Path(__file__).parent / "out"
     out.mkdir(exist_ok=True)
-    scene = build()
+    scene, _, _ = build()
     for k, name in enumerate(("day", "night")):
         img = Image.fromarray(pal(k)[scene])
         img.resize((W * 4, H * 4), Image.NEAREST).save(out / f"pond-{name}.png")
