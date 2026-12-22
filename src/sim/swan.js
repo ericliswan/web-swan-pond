@@ -4,6 +4,7 @@ const STATES = {
   glide: { chance: 4, shortest: 3, longest: 8, speed: 6 },
   paddle: { chance: 4, shortest: 2, longest: 6, speed: 16 },
   idle: { chance: 2, shortest: 1, longest: 4, speed: 0 },
+  preen: { chance: 1, shortest: 2, longest: 5, speed: 0, sideOn: true },
 };
 const SPEED_UP = 12;
 const STOPPING = 12;
@@ -21,11 +22,13 @@ export function createSwan(x, y, heading, random) {
 }
 
 export function updateSwan(swan, pond, seconds) {
-  swan.left -= seconds;
+  if (isSideOn(swan) || !STATES[swan.state].sideOn) swan.left -= seconds;
   if (swan.left <= 0) startState(swan, pickState(swan.random, swan.state));
 
-  const { speed } = STATES[swan.state];
-  const way = speed > 0 ? chooseWay(swan, pond) : swan.angle;
+  const { speed, sideOn } = STATES[swan.state];
+  let way = swan.angle;
+  if (sideOn) way = Math.cos(swan.angle) < 0 ? Math.PI : 0;
+  if (speed > 0) way = chooseWay(swan, pond);
   turnTo(swan, way, seconds);
   const safeSpeed = isClear(pond, swan, swan.angle, STOPPING) ? speed : 0;
   swan.speed += limit(safeSpeed - swan.speed, SPEED_UP * seconds);
@@ -39,6 +42,10 @@ export function updateSwan(swan, pond, seconds) {
   swan.speed = 0;
   // finish the turn before giving up, otherwise it jitters on the spot
   if (Math.abs(turnBetween(swan.angle, way)) < 0.01) swan.target = undefined;
+}
+
+export function isSideOn({ heading }) {
+  return heading % 4 === 0;
 }
 
 export function hasReached(swan, target) {

@@ -16,15 +16,16 @@ const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 41];
 test('5 swans left alone for 10 minutes never overlap, hit a rock or get stuck', () => {
   for (const seed of SEEDS) {
     const pond = createPond(zones, createRandom(seed), 5);
-    const last = pond.swans.map(({ x, y }) => ({ x, y, since: 0 }));
+    const last = pond.swans.map(({ x, y }) => ({ x, y, trying: 0 }));
     for (let i = 0; i < TEN_MINUTES; i++) {
       updatePond(pond, SECONDS);
       pond.swans.forEach((swan, n) => {
         const where = `seed ${seed}, swan ${n}, ${(i * SECONDS).toFixed()} s, at ${swan.x.toFixed()}, ${swan.y.toFixed()}`;
         assert.ok(fits(zones, swan.x, swan.y), `out of the water: ${where}`);
         for (const other of pond.swans.slice(n + 1)) assert.ok(distance(swan, other) > 35.9, `overlapping: ${where}`);
-        if (distance(swan, last[n]) > 20) last[n] = { x: swan.x, y: swan.y, since: i };
-        assert.ok((i - last[n].since) * SECONDS < 30, `stuck: ${where}`);
+        if (distance(swan, last[n]) > 20) last[n] = { x: swan.x, y: swan.y, trying: 0 };
+        if (['glide', 'paddle'].includes(swan.state)) last[n].trying += SECONDS;
+        assert.ok(last[n].trying < 20, `stuck: ${where}`);
       });
     }
   }

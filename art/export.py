@@ -39,6 +39,8 @@ def sprites(petal_spots):
             drawn[f"swan-{name}-{i}"] = frame
         for i, turned in enumerate(looks(name)):
             drawn[f"swan-{name}-look-{i}"] = turned
+    for i in range(2):
+        drawn[f"swan-preen-{i}"] = preen(i)
     placed = []
     for i, p in enumerate(PADS):
         drawn[f"pad-{i}"], x, y = pad_sprite(p)

@@ -301,6 +301,20 @@ def sleep():
     return s.done({(19, 13): "blk", (20, 13): "blk"})
 
 
+def preen(dip):
+    s = Spr(42, 32)
+    body(s)
+    wing(s)
+    n = cub([(13, 24.5), (3 + dip * 0.6, 14 + dip * 0.6), (9, 2 + dip * 1.2), (17.6, 8.4 + dip)])
+    s.tube(n, lambda t: 6.2 - 2.8 * min(1, t * 1.5), "s4")
+    s.tube([(x + 1.5 - (0.9 * i / len(n)), y + 0.7) for i, (x, y) in enumerate(n)][3:-6], lambda t: 1.5, "s2")
+    x, y = 18.6, 9.6 + dip
+    s.poly([(x + 0.4, y - 1.6), (x + 5.8, y + 4.4), (x + 5.4, y + 5.8), (x - 0.6, y + 2.4)], "ok")
+    s.oval(x, y, 3, 2.7, "s4")
+    s.poly([(x - 2.6, y + 1.4), (x + 0.6, y + 1.8), (x - 0.4, y + 3), (x - 2.4, y + 2.6)], "s2")
+    return s.done({(20, 9 + dip): "blk", (21, 10 + dip): "blk"})
+
+
 def dunk():
     s = Spr(42, 32)
     s.curve(
@@ -412,7 +426,7 @@ if __name__ == "__main__":
     out = Path(__file__).parent / "out"
     out.mkdir(exist_ok=True)
     rows = (
-        [view() for view, _, _ in VIEWS.values()] + [sleep(), dunk(), walk(), black()],
+        [view() for view, _, _ in VIEWS.values()] + [preen(0), preen(1), sleep(), dunk(), walk(), black()],
         [turned for name in VIEWS for turned in looks(name)],
     )
     sheet = np.full((44 * len(rows), 43 * max(map(len, rows))), I["w2"], np.uint8)

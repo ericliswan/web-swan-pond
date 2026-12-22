@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRandom } from '../src/sim/random.js';
 import { ahead, angleTo } from '../src/sim/steer.js';
-import { createSwan, hasReached, turnTo, updateSwan } from '../src/sim/swan.js';
+import { createSwan, hasReached, isSideOn, turnTo, updateSwan } from '../src/sim/swan.js';
 import { readZones } from './zone-map.js';
 
 const SECONDS = 1 / 60;
@@ -52,7 +52,7 @@ test('up and down is half as fast as across', () => {
 });
 
 test('a swan keeps changing what it does, for the right length of time', () => {
-  const allowed = { glide: [3, 8], paddle: [2, 6], idle: [1, 4] };
+  const allowed = { glide: [3, 8], paddle: [2, 6], idle: [1, 4], preen: [2, 6.6] };
   const swan = newSwan(200, 150, 0);
   const pond = { zones, swans: [swan] };
   const seen = {};
@@ -68,5 +68,18 @@ test('a swan keeps changing what it does, for the right length of time', () => {
     state = swan.state;
     lasted = 0;
   }
-  assert.ok(seen.glide > seen.idle && seen.paddle > seen.idle && seen.idle > 10, JSON.stringify(seen));
+  assert.ok(seen.glide > seen.idle && seen.paddle > seen.idle && seen.idle > 10 && seen.preen > 5, JSON.stringify(seen));
+});
+
+test('a swan turns side on before it starts preening', () => {
+  for (let heading = 0; heading < 8; heading++) {
+    const swan = newSwan(200, 150, heading);
+    Object.assign(swan, { state: 'preen', left: 3 });
+    const pond = { zones, swans: [swan] };
+    for (let i = 0; i < 60 * 2; i++) {
+      updateSwan(swan, pond, SECONDS);
+      if (!isSideOn(swan)) assert.equal(swan.left, 3);
+    }
+    assert.ok(isSideOn(swan) && swan.left < 3 && swan.state === 'preen', `heading ${heading}`);
+  }
 });
