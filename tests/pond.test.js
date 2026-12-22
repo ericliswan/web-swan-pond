@@ -125,7 +125,7 @@ test('clicking the water drops a swan in with a splash', () => {
   }
   assert.ok(falling > 0.2 && falling < 0.6, `fell for ${falling} s`);
   assert.equal(pond.splashes.length, 1);
-  assert.deepEqual(pond.sounds, ['honk', 'splash']);
+  assert.deepEqual(pond.sounds, ['arrive', 'splash']);
   assert.equal(pond.ripples.filter(({ radius }) => radius > 6).length, 2);
   for (let i = 0; i < 60; i++) updatePond(pond, SECONDS);
   assert.ok(!['arrive', 'preen', 'dunk', 'nap'].includes(swan.state), `${swan.state} straight after landing`);
@@ -142,7 +142,7 @@ test('clicking the bank makes a swan hop on the spot without a splash', () => {
     highest = Math.max(highest, swan.height);
   }
   assert.ok(highest > 6 && highest < 8, `hopped ${highest} high`);
-  assert.deepEqual([swan.height, pond.splashes, pond.ripples, pond.sounds], [0, [], [], ['honk']]);
+  assert.deepEqual([swan.height, pond.splashes, pond.ripples, pond.sounds], [0, [], [], ['arrive']]);
 });
 
 test('clicking rocks, plants or past the edge adds nothing, and a crowded spot uses the nearest gap', () => {

@@ -1,12 +1,20 @@
 import { createRandom } from './sim/random.js';
 
 const VOLUME = 0.5;
-const FLAPS = 6;
-// one full wingbeat in swan-sprite.js
-const FLAP_EVERY = 0.44;
+// c major pentatonic, any of these sound fine on top of each other
+const NOTES = [523.25, 587.33, 659.25, 783.99, 880];
 
 const random = createRandom(Date.now());
+const decoder = new OfflineAudioContext(1, 1, 44100);
+const clips = {};
 let audio;
+
+['plop', 'bubble'].forEach(loadClip);
+
+async function loadClip(name) {
+  const response = await fetch(new URL(`../sounds/${name}.mp3`, import.meta.url));
+  clips[name] = await decoder.decodeAudioData(await response.arrayBuffer());
+}
 
 // browsers only allow sound after a click or key press
 export function wakeSound() {
@@ -15,63 +23,46 @@ export function wakeSound() {
 }
 
 export function playSound(name) {
-  // it takes a moment to start, so the first honk has to be let through
-  if (audio?.state === 'running' || audio?.currentTime === 0) SOUNDS[name](audio, 0.9 + random() * 0.2);
+  // it takes a moment to start, so the first note has to be let through
+  if (audio?.state === 'running' || audio?.currentTime === 0) SOUNDS[name](audio, 0.92 + random() * 0.16);
 }
 
 export const SOUNDS = {
-  honk(audio, pitch) {
-    honk(audio, { from: 330 * pitch, to: 370 * pitch, lasts: 0.09 });
-    honk(audio, { from: 470 * pitch, to: 350 * pitch, lasts: 0.2, wait: 0.11 });
+  arrive(audio) {
+    pluck(audio, NOTES[Math.floor(random() * NOTES.length)], 0.2);
   },
-  splash(audio, pitch) {
-    drip(audio, { from: 240 * pitch, to: 760 * pitch, lasts: 0.14, loud: 0.5 });
-    drip(audio, { from: 500 * pitch, to: 1200 * pitch, lasts: 0.08, loud: 0.2, wait: 0.12 });
-    hiss(audio, { pitch: 1500 * pitch, lasts: 0.3, loud: 0.35 });
+  splash(audio, speed) {
+    playClip(audio, 'plop', speed, 0.22);
   },
-  dip(audio, pitch) {
-    drip(audio, { from: 420 * pitch, to: 900 * pitch, lasts: 0.1, loud: 0.12 });
+  dip(audio, speed) {
+    playClip(audio, 'bubble', speed * 1.2, 0.2);
   },
-  flap(audio, pitch) {
-    for (let i = 0; i < FLAPS; i++) {
-      hiss(audio, { pitch: 420 * pitch, lasts: 0.16, loud: 0.6 * (1 - i / FLAPS), wait: i * FLAP_EVERY });
-    }
+  flap(audio) {
+    [NOTES[0], NOTES[2], NOTES[4]].forEach((pitch, i) => pluck(audio, pitch, 0.12, i * 0.16));
   },
 };
 
-function honk(audio, { from, to, lasts, wait }) {
-  play(audio, tone(audio, 'sawtooth', from, to, lasts, wait), { filter: 'lowpass', pitch: 1100, lasts, loud: 0.3, wait });
+function playClip(audio, name, speed, loud) {
+  if (!clips[name]) return;
+  const source = new AudioBufferSourceNode(audio, { buffer: clips[name], playbackRate: speed });
+  source.connect(new GainNode(audio, { gain: loud * VOLUME })).connect(audio.destination);
+  source.start();
 }
 
-function drip(audio, { from, to, lasts, loud, wait }) {
-  play(audio, tone(audio, 'sine', from, to, lasts, wait), { filter: 'lowpass', pitch: 4000, lasts, loud, wait });
+function pluck(audio, pitch, loud, wait = 0) {
+  tone(audio, { pitch, loud, wait, rise: 0.008, fall: 0.28 });
+  tone(audio, { pitch: pitch * 3, loud: loud * 0.12, wait, rise: 0.004, fall: 0.06 });
 }
 
-function hiss(audio, { pitch, lasts, loud, wait }) {
-  const source = audio.createBufferSource();
-  source.buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * lasts), audio.sampleRate);
-  source.buffer.getChannelData(0).forEach((_, i, all) => { all[i] = random() * 2 - 1; });
-  play(audio, source, { filter: 'bandpass', pitch, lasts, loud, wait });
-}
-
-function tone(audio, type, from, to, lasts, wait = 0) {
+function tone(audio, { pitch, loud, wait, rise, fall }) {
   const start = audio.currentTime + wait;
-  const source = audio.createOscillator();
-  source.type = type;
-  source.frequency.setValueAtTime(from, start);
-  source.frequency.exponentialRampToValueAtTime(to, start + lasts);
-  return source;
-}
-
-function play(audio, source, { filter, pitch, lasts, loud, wait = 0 }) {
-  const start = audio.currentTime + wait;
-  const muffle = new BiquadFilterNode(audio, { type: filter, frequency: pitch });
+  const source = new OscillatorNode(audio, { frequency: pitch });
   const fade = new GainNode(audio, { gain: 0 });
   // straight on or off clicks
   fade.gain.setValueAtTime(0, start);
-  fade.gain.linearRampToValueAtTime(loud * VOLUME, start + 0.01);
-  fade.gain.linearRampToValueAtTime(0, start + lasts);
-  source.connect(muffle).connect(fade).connect(audio.destination);
+  fade.gain.linearRampToValueAtTime(loud * VOLUME, start + rise);
+  fade.gain.setTargetAtTime(0, start + rise, fall);
+  source.connect(fade).connect(audio.destination);
   source.start(start);
-  source.stop(start + lasts);
+  source.stop(start + rise + fall * 7);
 }

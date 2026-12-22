@@ -8,7 +8,7 @@ The approved look is in `docs/target-day.png` and `docs/target-night.png`. When 
 
 1. The pond sits in the middle of a plain page and fades into it at the edges. The page is cream by day and misty grey at night. Two swans are already swimming.
 2. A small line of text says "click the pond". It fades after the first click and stays gone on later visits.
-3. Clicking water drops a swan in with a splash. Clicking the bank makes one appear on land. Clicking a rock or thick plants does nothing. Swans honk, splash, dip and flap, with sounds made in the browser instead of loaded from files.
+3. Clicking water drops a swan in with a splash. Clicking the bank makes one appear on land. Clicking a rock or thick plants does nothing. The sounds are calm and quiet: a soft note and a plop when a swan lands, a bubble when it dips, and three rising notes when it flies away. The notes are made in the browser, and the plop and bubble are short recordings.
 4. Swans live on their own from there. At 40 swans, the oldest flies away to make room.
 5. About 1 swan in 20 is black.
 
@@ -28,10 +28,11 @@ src/
   main.js          start-up and the frame loop
   page.js          the page colour, and the time of day the site is showing
   clock.js         day or night, and the blend between them
-  sound.js         honk, splash, dip and wingbeats
+  sound.js         soft notes, the plop and the bubble
   render/          WebGL: index buffer, water, sprites, palette pass
   sim/             pond state: swans, zones, lilies, ripples
 assets/            images exported from art/
+sounds/            the two water recordings
 art/               Python that draws the art
 tests/
 docs/              the approved stills

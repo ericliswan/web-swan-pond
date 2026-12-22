@@ -1,6 +1,6 @@
 # Swan pond
 
-A pixel-art pond that fades into the page around it. Click it, or press Space or Enter, to add a swan. It honks. The pond is bright during your day and moody at night.
+A pixel-art pond that fades into the page around it. Click it, or press Space or Enter, to add a swan. Each one plays a soft note as it lands. The pond is bright during your day and moody at night.
 
 Live at <https://ericliswan.github.io/web-swan-pond/>.
 
@@ -8,7 +8,7 @@ Live at <https://ericliswan.github.io/web-swan-pond/>.
 
 ## How it works
 
-It's plain JavaScript and WebGL2 on one canvas. The art is drawn by the Python scripts in `art/`, and the sounds are made in the browser.
+It's plain JavaScript and WebGL2 on one canvas. The art is drawn by the Python scripts in `art/`, and the sounds are notes made in the browser and two short water recordings.
 
 ### Palette numbers
 
@@ -59,3 +59,5 @@ node --test
 ## License
 
 [MIT](LICENSE). You can use, change and share the code and the art, as long as you credit me by keeping the copyright notice with it. A link back to this repo is welcome too.
+
+The two water recordings in `sounds/` aren't mine. They are free for anyone to use (CC0), from rubberduck's [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) and [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx), trimmed and softened.

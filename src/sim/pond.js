@@ -49,7 +49,7 @@ export function addSwan(pond, clicked) {
   if (pond.swans.length === MAX_SWANS) sendOff(pond, pond.swans.shift());
   const swan = spawn(pond, spot, pond.random() < 0.5 ? 0 : 4);
   arrive(swan, onBank);
-  pond.sounds.push('honk');
+  pond.sounds.push('arrive');
   return swan;
 }
 
