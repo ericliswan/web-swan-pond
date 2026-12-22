@@ -17,6 +17,7 @@ There are no accounts, no messages and no saved swans. Every visitor gets their 
 ## Tech
 
 - Plain JavaScript modules, WebGL2 and one canvas. No engine, no dependencies, no build step.
+- The one outside script is GoatCounter, which counts visits without cookies. The pond must work the same if it is blocked.
 - Python is only used offline, to draw the art into image files.
 - Hosted on GitHub Pages.
 - Pond logic (`src/sim/`) never touches the DOM or WebGL, so it can be tested with `node --test`.
