@@ -7,7 +7,7 @@ import { createReflectionPass } from './render/reflection-pass.js';
 import { onResize } from './render/resize.js';
 import { createRipplePass } from './render/ripple-pass.js';
 import { createSpritePass } from './render/sprite-pass.js';
-import { swanSprite } from './render/swan-sprite.js';
+import { dropletSprite, swanSprite } from './render/swan-sprite.js';
 import { createWaterPass } from './render/water-pass.js';
 import { loadZones } from './render/zone-map.js';
 import { createPond, updatePond } from './sim/pond.js';
@@ -55,7 +55,8 @@ function drawPond() {
   drawReflections(swans, waterUpdates / WATER_RATE);
   drawRipples(pond.ripples);
   [foam, farBank].forEach(drawLayer);
-  drawSprites([...placed, ...swans]);
+  const droplets = pond.droplets.map((droplet) => dropletSprite(droplet, rects));
+  drawSprites([...placed, ...swans, ...droplets]);
   [nearBank, frontGrass].forEach(drawLayer);
   showScene(scene.texture, forcedTime ?? nightAmount(new Date()));
 }

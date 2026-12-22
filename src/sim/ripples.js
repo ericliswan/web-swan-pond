@@ -2,11 +2,17 @@ const LASTS = 3.2;
 const FIRST_RADIUS = 13;
 const GROWTH = 6;
 const APART = 18;
+const RING_GAP = 6;
 
 export function leaveWake(ripples, swan) {
   if (swan.paddled < swan.nextRipple) return;
   swan.nextRipple = swan.paddled + APART;
-  ripples.push({ x: swan.x, y: swan.y, radius: FIRST_RADIUS, faded: 0 });
+  addRipple(ripples, swan, FIRST_RADIUS);
+}
+
+export function leaveRings(ripples, swan) {
+  addRipple(ripples, swan, FIRST_RADIUS);
+  addRipple(ripples, swan, FIRST_RADIUS - RING_GAP);
 }
 
 export function growRipples(ripples, seconds) {
@@ -15,4 +21,8 @@ export function growRipples(ripples, seconds) {
     ripple.faded += seconds / LASTS;
   }
   return ripples.filter((ripple) => ripple.faded < 1);
+}
+
+function addRipple(ripples, { x, y }, radius) {
+  ripples.push({ x, y, radius, faded: 0 });
 }

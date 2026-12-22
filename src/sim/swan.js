@@ -5,6 +5,7 @@ const STATES = {
   paddle: { chance: 4, shortest: 2, longest: 6, speed: 16 },
   idle: { chance: 2, shortest: 1, longest: 4, speed: 0 },
   preen: { chance: 1, shortest: 2, longest: 5, speed: 0, sideOn: true },
+  dunk: { chance: 1, shortest: 2, longest: 3, speed: 0, sideOn: true },
 };
 const SPEED_UP = 12;
 const STOPPING = 12;
@@ -22,7 +23,7 @@ export function createSwan(x, y, heading, random) {
 }
 
 export function updateSwan(swan, pond, seconds) {
-  if (isSideOn(swan) || !STATES[swan.state].sideOn) swan.left -= seconds;
+  if (isPosing(swan) || !STATES[swan.state].sideOn) swan.left -= seconds;
   if (swan.left <= 0) startState(swan, pickState(swan.random, swan.state));
 
   const { speed, sideOn } = STATES[swan.state];
@@ -44,8 +45,8 @@ export function updateSwan(swan, pond, seconds) {
   if (Math.abs(turnBetween(swan.angle, way)) < 0.01) swan.target = undefined;
 }
 
-export function isSideOn({ heading }) {
-  return heading % 4 === 0;
+export function isPosing({ state, heading, speed }) {
+  return Boolean(STATES[state].sideOn) && heading % 4 === 0 && speed === 0;
 }
 
 export function hasReached(swan, target) {
@@ -70,7 +71,8 @@ function chooseWay(swan, pond) {
 function startState(swan, state) {
   const { shortest, longest } = STATES[state];
   swan.state = state;
-  swan.left = between(swan.random, shortest, longest);
+  swan.lasts = between(swan.random, shortest, longest);
+  swan.left = swan.lasts;
 }
 
 function pickState(random, last) {

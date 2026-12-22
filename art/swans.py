@@ -315,6 +315,18 @@ def preen(dip):
     return s.done({(20, 9 + dip): "blk", (21, 10 + dip): "blk"})
 
 
+def dip():
+    s = Spr(42, 32)
+    body(s)
+    wing(s)
+    n = cub([(14, 23.5), (7.5, 12), (1.5, 13.5), (4.6, 32)])
+    s.tube(n, lambda t: 6.2 - 2.4 * min(1, t * 1.5), "s4")
+    s.tube([(x + 1.4, y + 0.9) for x, y in n][4:], lambda t: 1.5, "s2")
+    o = s.done()
+    o[WATERLINE + 1 :] = 255
+    return o
+
+
 def dunk(kick=0):
     s = Spr(42, 32)
     foot = [(30.6, 25), (34.2, 22.2), (37.6, 20.2), (36.8, 22.8), (38.6, 24.6), (35, 25.2), (31, 27.8)]
@@ -406,7 +418,7 @@ if __name__ == "__main__":
     out = Path(__file__).parent / "out"
     out.mkdir(exist_ok=True)
     rows = (
-        [view() for view, _, _ in VIEWS.values()] + [preen(0), preen(1), sleep(), dunk(), dunk(1), walk(), black()],
+        [view() for view, _, _ in VIEWS.values()] + [preen(0), preen(1), sleep(), dip(), dunk(), dunk(1), walk(), black()],
         [turned for name in VIEWS for turned in looks(name)],
     )
     sheet = np.full((44 * len(rows), 43 * max(map(len, rows))), I["w2"], np.uint8)

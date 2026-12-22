@@ -34,7 +34,7 @@ test('5 swans left alone for 10 minutes never overlap, hit a rock or get stuck',
 test('a swan goes around another one in its way', () => {
   const swan = createSwan(120, 150, 0, createRandom(1));
   const other = createSwan(200, 150, 0, createRandom(2));
-  const pond = { zones, swans: [swan, other], ripples: [] };
+  const pond = { zones, swans: [swan, other], ripples: [], droplets: [] };
   for (let i = 0; i < 60 * 20 && swan.x < 260; i++) {
     Object.assign(swan, { state: 'paddle', left: 5, target: { x: 300, y: 150 } });
     Object.assign(other, { state: 'idle', left: 5 });
@@ -52,4 +52,21 @@ test('the same seed gives the same pond', () => {
   });
   assert.deepEqual(one, two);
   assert.notDeepEqual(one, other);
+});
+
+test('dunking throws droplets, and leaves rings once the swan is back up', () => {
+  const swan = createSwan(200, 150, 0, createRandom(1));
+  Object.assign(swan, { state: 'dunk', left: 2, speed: 16 });
+  const pond = { zones, swans: [swan], ripples: [], droplets: [] };
+  let most = 0;
+  while (swan.state === 'dunk') {
+    assert.equal(pond.ripples.length, 0);
+    updatePond(pond, SECONDS);
+    most = Math.max(most, pond.droplets.length);
+  }
+  assert.ok(most > 0);
+  assert.equal(pond.ripples.length, 2);
+  Object.assign(swan, { state: 'idle', left: 9 });
+  for (let i = 0; i < 60 * 4; i++) updatePond(pond, SECONDS);
+  assert.deepEqual([pond.droplets, pond.ripples], [[], []]);
 });
