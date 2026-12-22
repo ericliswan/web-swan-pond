@@ -78,7 +78,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 - [x] Keep swans inside their zones, with tests
 - [x] Steer around rocks and other swans
 - [x] Add preening
-- [ ] Redraw the dunking swan with a rounder, fluffier bum
+- [x] Redraw the dunking swan with a rounder, fluffier bum
 - [ ] Add dunking with droplets
 - [ ] Add napping, more often at night
 - [ ] Add walking on the bank, and getting in and out of the water
