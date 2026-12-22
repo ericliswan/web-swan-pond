@@ -4,6 +4,7 @@ export function onResize(canvas, draw) {
     canvas.width = exact?.inlineSize ?? Math.round(entry.contentRect.width * devicePixelRatio);
     canvas.height = exact?.blockSize ?? Math.round(entry.contentRect.height * devicePixelRatio);
     draw();
+    canvas.style.visibility = 'visible';
   });
 
   // Safari has no device-pixel-content-box and throws here.

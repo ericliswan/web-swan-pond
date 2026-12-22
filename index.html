@@ -9,7 +9,7 @@
   <style>
     :root { --night: 0; }
     body { margin: 0; background: color-mix(in srgb, var(--day-page), var(--night-page) calc(var(--night) * 100%)); }
-    canvas { position: fixed; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; touch-action: manipulation; }
+    canvas { visibility: hidden; position: fixed; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; touch-action: manipulation; }
     #hint { position: fixed; left: 0; right: 0; margin: 0; text-align: center; font: 14px ui-monospace, monospace; color: color-mix(in srgb, var(--night-page), var(--day-page) calc(var(--night) * 100%)); pointer-events: none; user-select: none; -webkit-user-select: none; opacity: 0; visibility: hidden; transition: opacity 1s, visibility 1s; }
     #hint.shown { opacity: 1; visibility: visible; }
   </style>
