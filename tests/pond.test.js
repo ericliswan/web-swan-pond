@@ -18,7 +18,7 @@ test('5 swans left alone for 10 minutes never overlap, hit a rock or get stuck',
     const pond = createPond(zones, createRandom(seed), 5);
     const last = pond.swans.map(({ x, y }) => ({ x, y, trying: 0 }));
     for (let i = 0; i < TEN_MINUTES; i++) {
-      updatePond(pond, SECONDS);
+      updatePond(pond, SECONDS, seed % 2);
       pond.swans.forEach((swan, n) => {
         const where = `seed ${seed}, swan ${n}, ${(i * SECONDS).toFixed()} s, at ${swan.x.toFixed()}, ${swan.y.toFixed()}`;
         assert.ok(fits(zones, swan.x, swan.y), `out of the water: ${where}`);

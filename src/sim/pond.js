@@ -16,10 +16,10 @@ export function createPond(zones, random, count) {
   return pond;
 }
 
-export function updatePond(pond, seconds) {
+export function updatePond(pond, seconds, night = 0) {
   for (const swan of pond.swans) {
     const wasUnder = isUnder(swan);
-    updateSwan(swan, pond, seconds);
+    updateSwan(swan, pond, seconds, night);
     if (swan.state === 'paddle') leaveWake(pond.ripples, swan);
     if (isUnder(swan) !== wasUnder) splash(pond.droplets, swan, SPLASH, swan.random);
     if (isUnder(swan) && swan.random() < KICKED_UP * seconds) splash(pond.droplets, swan, 1, swan.random);

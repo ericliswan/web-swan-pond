@@ -6,6 +6,7 @@ const STATES = {
   idle: { chance: 2, shortest: 1, longest: 4, speed: 0 },
   preen: { chance: 1, shortest: 2, longest: 5, speed: 0, sideOn: true },
   dunk: { chance: 1, shortest: 2, longest: 3, speed: 0, sideOn: true },
+  nap: { chance: 0.25, atNight: 2, shortest: 10, longest: 30, speed: 0, sideOn: true },
 };
 const SPEED_UP = 12;
 const STOPPING = 12;
@@ -22,9 +23,9 @@ export function createSwan(x, y, heading, random) {
   return swan;
 }
 
-export function updateSwan(swan, pond, seconds) {
+export function updateSwan(swan, pond, seconds, night = 0) {
   if (isPosing(swan) || !STATES[swan.state].sideOn) swan.left -= seconds;
-  if (swan.left <= 0) startState(swan, pickState(swan.random, swan.state));
+  if (swan.left <= 0) startState(swan, pickState(swan.random, swan.state, night));
 
   const { speed, sideOn } = STATES[swan.state];
   let way = swan.angle;
@@ -75,10 +76,11 @@ function startState(swan, state) {
   swan.left = swan.lasts;
 }
 
-function pickState(random, last) {
+function pickState(random, last, night = 0) {
   const choices = Object.keys(STATES).filter((state) => state !== last);
-  let roll = random() * choices.reduce((sum, state) => sum + STATES[state].chance, 0);
-  return choices.find((state) => (roll -= STATES[state].chance) < 0);
+  const chance = (state) => STATES[state].chance + night * (STATES[state].atNight ?? 0);
+  let roll = random() * choices.reduce((sum, state) => sum + chance(state), 0);
+  return choices.find((state) => (roll -= chance(state)) < 0);
 }
 
 function between(random, low, high) {

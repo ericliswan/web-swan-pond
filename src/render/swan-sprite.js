@@ -11,10 +11,12 @@ const NIBBLES = [0, 1, 0, 1, 0, 1, 1, 1];
 const NIBBLE_SECONDS = 0.2;
 const DIP_SECONDS = 0.2;
 const KICK_SECONDS = 0.15;
+const TUCK_SECONDS = 0.4;
 
 const POSES = {
   preen: ({ left }) => `preen-${pick(NIBBLES, left / NIBBLE_SECONDS)}`,
-  dunk: ({ left, lasts }) => (Math.min(left, lasts - left) < DIP_SECONDS ? 'dip' : `dunk-${pick([0, 1], left / KICK_SECONDS)}`),
+  dunk: (swan) => (fromEnds(swan) < DIP_SECONDS ? 'dip' : `dunk-${pick([0, 1], swan.left / KICK_SECONDS)}`),
+  nap: (swan) => (fromEnds(swan) < TUCK_SECONDS ? 'preen-0' : 'sleep'),
 };
 
 export function swanSprite(swan, rects) {
@@ -36,6 +38,10 @@ function pose(swan) {
   if (isPosing(swan)) return POSES[state](swan);
   const look = state === 'idle' && pick(LOOKS, left / LOOK_SECONDS);
   return `${VIEWS[heading]}-${look || Math.floor(paddled / FRAME_DISTANCE) % 4}`;
+}
+
+function fromEnds({ left, lasts }) {
+  return Math.min(left, lasts - left);
 }
 
 function pick(list, step) {

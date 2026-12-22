@@ -42,6 +42,10 @@ let waterUpdates = 0;
 let nextUpdate = 0;
 let lastFrame;
 
+function nightNow() {
+  return forcedTime ?? nightAmount(new Date());
+}
+
 function updateWater() {
   water.bind();
   drawWater(waterUpdates / WATER_RATE);
@@ -58,7 +62,7 @@ function drawPond() {
   const droplets = pond.droplets.map((droplet) => dropletSprite(droplet, rects));
   drawSprites([...placed, ...swans, ...droplets]);
   [nearBank, frontGrass].forEach(drawLayer);
-  showScene(scene.texture, forcedTime ?? nightAmount(new Date()));
+  showScene(scene.texture, nightNow());
 }
 
 function frame(now) {
@@ -69,7 +73,7 @@ function frame(now) {
   }
   const seconds = Math.min((now - (lastFrame ?? now)) / 1000, LONGEST_STEP);
   lastFrame = now;
-  updatePond(pond, seconds);
+  updatePond(pond, seconds, nightNow());
   drawPond();
 }
 

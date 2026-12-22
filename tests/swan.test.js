@@ -52,7 +52,7 @@ test('up and down is half as fast as across', () => {
 });
 
 test('a swan keeps changing what it does, for the right length of time', () => {
-  const allowed = { glide: [3, 8], paddle: [2, 6], idle: [1, 4], preen: [2, 6.6], dunk: [2, 4.6] };
+  const allowed = { glide: [3, 8], paddle: [2, 6], idle: [1, 4], preen: [2, 6.6], dunk: [2, 4.6], nap: [10, 31.6] };
   const swan = newSwan(200, 150, 0);
   const pond = { zones, swans: [swan] };
   const seen = {};
@@ -82,4 +82,20 @@ test('a swan stops side on before it starts preening', () => {
     }
     assert.ok(isPosing(swan) && swan.left < 3 && swan.state === 'preen', `heading ${heading}`);
   }
+});
+
+test('swans nap a lot more at night', () => {
+  const [day, night] = [0, 1].map((dark) => {
+    let napping = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const swan = newSwan(200, 150, 0, seed);
+      const pond = { zones, swans: [swan] };
+      for (let i = 0; i < 10 * 600; i++) {
+        updateSwan(swan, pond, 0.1, dark);
+        if (swan.state === 'nap') napping += 1 / (20 * 10 * 600);
+      }
+    }
+    return napping;
+  });
+  assert.ok(day > 0.03 && day < 0.2 && night > 0.3 && night < 0.6, `${day} by day, ${night} at night`);
 });
