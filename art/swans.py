@@ -3,6 +3,8 @@
 from draw import *
 
 S = 8  # drawing scale
+WATERLINE = 30
+NECK = 10  # only head and neck above this row
 
 
 class Spr:
@@ -365,7 +367,23 @@ def black():
     return o
 
 
-VIEWS = {"back": back, "back-side": back_side, "side": swim, "front-side": front_side, "front": front}
+def paddle(sp, dx, dy):
+    """4 frames: rest, head pushed forward by (dx, dy), the same but 1 pixel lower in the water, then head back."""
+    pushed = sp.copy()
+    pushed[max(dy, 0) : NECK + dy] = np.roll(sp, dx, 1)[max(-dy, 0) : NECK]
+    low, low_pushed = np.full_like(sp, 255), np.full_like(sp, 255)
+    low[1 : WATERLINE + 1] = sp[:WATERLINE]
+    low_pushed[1 : WATERLINE + 1] = pushed[:WATERLINE]
+    return [sp, pushed, low_pushed, low]
+
+
+VIEWS = {
+    "back": (back, 0, -1),
+    "back-side": (back_side, -1, 0),
+    "side": (swim, -1, 0),
+    "front-side": (front_side, -1, 1),
+    "front": (front, 0, 1),
+}
 
 
 if __name__ == "__main__":
@@ -373,7 +391,7 @@ if __name__ == "__main__":
 
     out = Path(__file__).parent / "out"
     out.mkdir(exist_ok=True)
-    poses = [view() for view in VIEWS.values()] + [sleep(), dunk(), walk(), black()]
+    poses = [view() for view, _, _ in VIEWS.values()] + [sleep(), dunk(), walk(), black()]
     sheet = np.full((44, 43 * len(poses)), I["w2"], np.uint8)
     for i, s in enumerate(poses):
         cell = sheet[2 : 2 + s.shape[0], 1 + i * 43 : 1 + i * 43 + 42]

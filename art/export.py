@@ -33,7 +33,10 @@ def lotus_sprite():
 
 
 def sprites(petal_spots):
-    drawn = {"lotus": lotus_sprite(), "petal": PETAL} | {f"swan-{name}": view() for name, view in VIEWS.items()}
+    drawn = {"lotus": lotus_sprite(), "petal": PETAL}
+    for name, (view, dx, dy) in VIEWS.items():
+        for i, frame in enumerate(paddle(view(), dx, dy)):
+            drawn[f"swan-{name}-{i}"] = frame
     placed = []
     for i, p in enumerate(PADS):
         drawn[f"pad-{i}"], x, y = pad_sprite(p)

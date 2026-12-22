@@ -32,7 +32,7 @@ function updateWater() {
   scene.bind();
   drawWater(waterUpdates / WATER_RATE);
   [foam, farBank].forEach(drawLayer);
-  drawSprites([...placed, { rect: rects['swan-side'], x: 206, y: 138, flip: false }]);
+  drawSprites([...placed, { rect: rects[`swan-side-${Math.floor(waterUpdates / 2) % 4}`], x: 206, y: 138, flip: false }]);
   [nearBank, frontGrass].forEach(drawLayer);
   waterUpdates += 1;
 }
