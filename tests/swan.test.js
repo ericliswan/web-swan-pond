@@ -2,9 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRandom } from '../src/sim/random.js';
 import { createSwan, hasReached, swimTowards, updateSwan } from '../src/sim/swan.js';
+import { fits } from '../src/sim/zones.js';
+import { readZones } from './zone-map.js';
 
 const SECONDS = 1 / 60;
 const PADDLE_SPEED = 16;
+const zones = readZones();
 
 function newSwan(x, y, heading, seed = 1) {
   return createSwan(x, y, heading, createRandom(seed));
@@ -58,7 +61,7 @@ test('a swan keeps changing what it does, for the right length of time', () => {
   let state = swan.state;
   let lasted = 0;
   for (let i = 0; i < 60 * 600; i++) {
-    updateSwan(swan, SECONDS);
+    updateSwan(swan, zones, SECONDS);
     lasted += SECONDS;
     if (swan.state === state) continue;
     const [shortest, longest] = allowed[state];
@@ -73,9 +76,26 @@ test('a swan keeps changing what it does, for the right length of time', () => {
 test('the same seed gives the same swan', () => {
   const [one, two, other] = [5, 5, 6].map((seed) => {
     const swan = newSwan(200, 150, 0, seed);
-    for (let i = 0; i < 60 * 60; i++) updateSwan(swan, SECONDS);
+    for (let i = 0; i < 60 * 60; i++) updateSwan(swan, zones, SECONDS);
     return [swan.x, swan.y, swan.state, swan.left];
   });
   assert.deepEqual(one, two);
   assert.notDeepEqual(one, other);
+});
+
+test('a swan stays in the water and keeps getting around', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const swan = newSwan(200, 115, 0, seed);
+    let from = { x: swan.x, y: swan.y };
+    let still = 0;
+    for (let i = 0; i < 60 * 600; i++) {
+      updateSwan(swan, zones, SECONDS);
+      assert.ok(fits(zones, swan.x, swan.y), `seed ${seed}: ${swan.x}, ${swan.y}`);
+      still += SECONDS;
+      if (Math.hypot(swan.x - from.x, swan.y - from.y) < 10) continue;
+      from = { x: swan.x, y: swan.y };
+      still = 0;
+    }
+    assert.ok(still < 30, `seed ${seed} stuck at ${swan.x}, ${swan.y}`);
+  }
 });

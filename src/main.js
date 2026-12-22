@@ -9,6 +9,7 @@ import { createRipplePass } from './render/ripple-pass.js';
 import { createSpritePass } from './render/sprite-pass.js';
 import { swanSprite } from './render/swan-sprite.js';
 import { createWaterPass } from './render/water-pass.js';
+import { loadZones } from './render/zone-map.js';
 import { createRandom } from './sim/random.js';
 import { growRipples, leaveWake } from './sim/ripples.js';
 import { createSwan, updateSwan } from './sim/swan.js';
@@ -20,11 +21,12 @@ const FORCED_TIMES = new Map([['day', 0], ['night', 1]]);
 const forcedTime = FORCED_TIMES.get(new URLSearchParams(location.search).get('time'));
 const canvas = document.getElementById('pond');
 const gl = createContext(canvas);
-const [palette, noise, sheet, foam, farBank, nearBank, frontGrass, { rects, placed }] = await Promise.all([
+const [palette, noise, sheet, foam, farBank, nearBank, frontGrass, { rects, placed }, zones] = await Promise.all([
   loadTexture(gl, 'palette', gl.RGB8, gl.RGB),
   loadTexture(gl, 'noise', gl.R8, gl.RED),
   ...['sprites', 'foam', 'far-bank', 'near-bank', 'front-grass'].map((name) => loadTexture(gl, name, gl.R8, gl.RED)),
   loadSprites(),
+  loadZones(),
 ]);
 const water = createIndexBuffer(gl);
 const scene = createIndexBuffer(gl);
@@ -67,7 +69,7 @@ function frame(now) {
   }
   const seconds = Math.min((now - (lastFrame ?? now)) / 1000, LONGEST_STEP);
   lastFrame = now;
-  updateSwan(swan, seconds);
+  updateSwan(swan, zones, seconds);
   if (swan.state === 'paddle') leaveWake(ripples, swan);
   ripples = growRipples(ripples, seconds);
   drawPond();
