@@ -4,6 +4,7 @@ import { toPond } from './render/fit.js';
 import { createContext, loadSprites, loadTexture } from './render/gl.js';
 import { createIndexBuffer } from './render/index-buffer.js';
 import { createLayerPass } from './render/layer-pass.js';
+import { lilySprite, toLily } from './render/lily-sprite.js';
 import { createPalettePass } from './render/palette-pass.js';
 import { createReflectionPass } from './render/reflection-pass.js';
 import { onResize } from './render/resize.js';
@@ -42,7 +43,8 @@ const drawRipples = createRipplePass(gl);
 const drawSprites = createSpritePass(gl, sheet);
 const showScene = createPalettePass(gl, palette, noise);
 
-const pond = createPond(zones, createRandom(Date.now()), SWANS);
+const pads = placed.filter(({ sprite }) => sprite.startsWith('pad'));
+const pond = createPond(zones, createRandom(Date.now()), SWANS, pads.map(toLily));
 let waterUpdates = 0;
 let nextUpdate = 0;
 let lastFrame;
@@ -73,7 +75,8 @@ function drawPond() {
   [foam, farBank].forEach(drawLayer);
   const splashes = pond.splashes.map((splash) => splashSprite(splash, rects));
   const droplets = pond.droplets.map((droplet) => dropletSprite(droplet, rects));
-  drawSprites([...placed, ...swans.filter(isAfloat), ...splashes, ...droplets].sort((a, b) => a.depth - b.depth));
+  const plants = placed.map((plant) => (plant.pad === undefined ? plant : lilySprite(plant, pond.lilies[plant.pad])));
+  drawSprites([...plants, ...swans.filter(isAfloat), ...splashes, ...droplets].sort((a, b) => a.depth - b.depth));
   drawLayer(nearBank);
   drawShadows(byDepth.filter((swan, i) => !isAfloat(swan, i)).map(shadowOf), nearBank);
   drawSprites(ashore);

@@ -36,7 +36,7 @@ test('5 swans left alone for 10 minutes never overlap, hit a rock or get stuck',
 test('a swan goes around another one in its way', () => {
   const swan = createSwan(120, 150, 0, createRandom(1));
   const other = createSwan(200, 150, 0, createRandom(2));
-  const pond = { zones, swans: [swan, other], leaving: [], ripples: [], splashes: [], droplets: [] };
+  const pond = { zones, swans: [swan, other], leaving: [], lilies: [], ripples: [], splashes: [], droplets: [] };
   for (let i = 0; i < 60 * 20 && swan.x < 260; i++) {
     Object.assign(swan, { state: 'paddle', left: 5, target: { x: 300, y: 150 } });
     Object.assign(other, { state: 'idle', left: 5 });
@@ -69,7 +69,7 @@ test('swans get out on the bank and back in, only where it touches the water', (
 test('a swan following another one stays just behind it', () => {
   const leader = createSwan(150, 150, 0, createRandom(1));
   const swan = createSwan(60, 190, 4, createRandom(2));
-  const pond = { zones, swans: [leader, swan], leaving: [], ripples: [], splashes: [], droplets: [] };
+  const pond = { zones, swans: [leader, swan], leaving: [], lilies: [], ripples: [], splashes: [], droplets: [] };
   const spots = [{ x: 350, y: 150 }, { x: 350, y: 200 }, { x: 150, y: 200 }];
   for (let i = 0; i < 60 * 40; i++) {
     if (distance(leader, spots[0]) < 20 && spots.length > 1) spots.shift();
@@ -95,7 +95,7 @@ test('the same seed gives the same pond', () => {
 test('dunking throws up a splash, and leaves rings once the swan is back up', () => {
   const swan = createSwan(200, 150, 0, createRandom(1));
   Object.assign(swan, { state: 'dunk', left: 2, speed: 16 });
-  const pond = { zones, swans: [swan], leaving: [], ripples: [], splashes: [], droplets: [] };
+  const pond = { zones, swans: [swan], leaving: [], lilies: [], ripples: [], splashes: [], droplets: [] };
   let [splashed, most] = [0, 0];
   while (swan.state === 'dunk') {
     assert.ok(pond.ripples.every(({ radius }) => radius < 8), 'only dots from the droplets so far');
@@ -198,4 +198,24 @@ test('about 1 swan in 20 is black', () => {
   let black = 0;
   for (let i = 0; i < 500; i++) black += createPond(zones, random, 4).swans.filter((swan) => swan.black).length;
   assert.ok(black > 70 && black < 130, `${black} in 2000`);
+});
+
+test('swans push lilies out of the way and they drift back to where they started', () => {
+  const pads = [{ x: 200, y: 150, radius: 13 }, { x: 222, y: 150, radius: 8 }, { x: 87, y: 199, radius: 13 }];
+  const pond = createPond(zones, createRandom(1), 0, pads);
+  const swan = createSwan(160, 146, 0, createRandom(1));
+  pond.swans.push(swan);
+  let farthest = 0;
+  for (let i = 0; i < 60 * 15 && swan.x < 260; i++) {
+    Object.assign(swan, { state: 'paddle', left: 5, target: { x: 300, y: 146 } });
+    updatePond(pond, SECONDS);
+    farthest = Math.max(farthest, distance(pond.lilies[0], pads[0]));
+    assert.ok(distance(pond.lilies[0], pads[0]) < 16);
+  }
+  assert.ok(farthest > 5, `only moved ${farthest}`);
+  assert.ok(distance(pond.lilies[2], pads[2]) < 0.01, 'moved without a swan near it');
+
+  pond.swans = [];
+  for (let i = 0; i < 60 * 40; i++) updatePond(pond, SECONDS);
+  pond.lilies.forEach((lily, n) => assert.ok(distance(lily, pads[n]) < 0.5, `lily ${n} never got back`));
 });

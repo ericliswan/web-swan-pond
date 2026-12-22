@@ -1,5 +1,6 @@
 import { moveDroplets, splash } from './droplets.js';
 import { flyOff, isInSight, takeOff } from './flight.js';
+import { createLily, moveLilies } from './lilies.js';
 import { createRandom } from './random.js';
 import { growRipples, leaveRings, leaveWake } from './ripples.js';
 import { nearestOpen, pickSpot } from './steer.js';
@@ -20,8 +21,8 @@ const SKIMS = 5;
 const REACH = 11;
 const FOOT = 16;
 
-export function createPond(zones, random, count) {
-  const pond = { zones, random, swans: [], leaving: [], ripples: [], splashes: [], droplets: [] };
+export function createPond(zones, random, count, lilies = []) {
+  const pond = { zones, random, swans: [], leaving: [], lilies: lilies.map(createLily), ripples: [], splashes: [], droplets: [] };
   for (let i = 0; i < count; i++) spawn(pond, pickSpot(pond, random), Math.floor(random() * 8));
   return pond;
 }
@@ -68,6 +69,7 @@ export function updatePond(pond, seconds, night = 0) {
     if (swan.random() < RUNNING_KICKS * seconds) kick(pond, swan);
   }
   pond.leaving = pond.leaving.filter((swan) => isInSight(swan, pond.zones.width));
+  moveLilies(pond, seconds);
   pond.ripples = growRipples(pond.ripples, seconds);
   for (const thrown of pond.splashes) thrown.age += seconds;
   pond.splashes = pond.splashes.filter(({ age }) => age < SPLASH_LASTS);

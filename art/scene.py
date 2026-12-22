@@ -226,7 +226,7 @@ PADS = (
     (271, 239, 5, 2.6, 1),
     (243, 240, 4, 4, 2),
 )
-LOTUSES = ((42, 172, 0), (441, 166, 1), (366, 102, 0))
+LOTUSES = ((42, 172, 0, 9), (441, 166, 1, 17), (366, 102, 0, 5))
 LOTUS_KEY = {"1": "k1", "2": "k2", "3": "k3", "y": "ye"}
 PETAL = np.array([[I["k3"], I["k2"]]], np.uint8)
 
@@ -235,7 +235,7 @@ def pads(im):
     d = ImageDraw.Draw(im)
     for p in PADS:
         pad(d, *p)
-    for x, y, f in LOTUSES:
+    for x, y, f, _ in LOTUSES:
         stamp(im, LOTUS, LOTUS_KEY, x, y, f)
 
 

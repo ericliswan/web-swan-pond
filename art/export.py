@@ -59,8 +59,8 @@ def sprites(petal_spots):
     placed = []
     for i, p in enumerate(PADS):
         drawn[f"pad-{i}"], x, y = pad_sprite(p)
-        placed.append({"sprite": f"pad-{i}", "x": x, "y": y, "flip": False})
-    placed += [{"sprite": "lotus", "x": x, "y": y, "flip": bool(f)} for x, y, f in LOTUSES]
+        placed.append({"sprite": f"pad-{i}", "x": x, "y": y, "flip": False, "pad": i})
+    placed += [{"sprite": "lotus", "x": x, "y": y, "flip": bool(f), "pad": pad} for x, y, f, pad in LOTUSES]
     placed += [{"sprite": "petal", "x": x, "y": y, "flip": False} for x, y in petal_spots]
 
     tallest = max(len(a) for a in drawn.values())
