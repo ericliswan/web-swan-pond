@@ -1,6 +1,16 @@
 export const WIDTH = 480;
 export const HEIGHT = 270;
 
+const HEADER = `#version 300 es
+precision highp float;
+precision highp sampler2D;
+`;
+
+const FULL_SCREEN = `
+void main() {
+  gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4.0 - 1.0, 0.0, 1.0);
+}`;
+
 export function createContext(canvas) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false });
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
@@ -16,4 +26,29 @@ export function createTexture(gl) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   return texture;
+}
+
+export async function loadTexture(gl, name, internalFormat, format) {
+  const image = new Image();
+  image.src = new URL(`../../assets/${name}.png`, import.meta.url);
+  await image.decode();
+  const texture = createTexture(gl);
+  gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, format, gl.UNSIGNED_BYTE, image);
+  return texture;
+}
+
+export function createProgram(gl, fragment) {
+  const program = gl.createProgram();
+  const shaders = [[gl.VERTEX_SHADER, FULL_SCREEN], [gl.FRAGMENT_SHADER, fragment]].map(([type, source]) => {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, HEADER + source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+    return shader;
+  });
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    throw new Error([gl.getProgramInfoLog(program), ...shaders.map((s) => gl.getShaderInfoLog(s))].join('\n'));
+  }
+  return program;
 }
