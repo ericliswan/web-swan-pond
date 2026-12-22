@@ -9,11 +9,9 @@ export function createIndexBuffer(gl) {
 
   return {
     texture,
-    clear(index) {
+    bind() {
       gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
       gl.viewport(0, 0, WIDTH, HEIGHT);
-      gl.clearColor(index / 255, 0, 0, 1);
-      gl.clear(gl.COLOR_BUFFER_BIT);
     },
   };
 }

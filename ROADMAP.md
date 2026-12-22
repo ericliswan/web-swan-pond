@@ -38,7 +38,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 
 ## 4. Water
 
-- [ ] Port the water base tones to a shader
+- [x] Port the water base tones to a shader
 - [ ] Add the light lines
 - [ ] Animate the light lines at 10 updates a second
 - [ ] Soften the light lines so they stop looking like branches
