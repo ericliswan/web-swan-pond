@@ -34,7 +34,9 @@ export function addSwan(pond, clicked) {
   const spot = nearestOpen(everyone, clicked, onBank ? stands : fits);
   if (!spot) return;
   if (pond.swans.length === MAX_SWANS) sendOff(pond, pond.swans.shift());
-  arrive(spawn(pond, spot, pond.random() < 0.5 ? 0 : 4), onBank);
+  const swan = spawn(pond, spot, pond.random() < 0.5 ? 0 : 4);
+  arrive(swan, onBank);
+  return swan;
 }
 
 export function updatePond(pond, seconds, night = 0) {

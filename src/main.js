@@ -1,4 +1,5 @@
 import { nightAmount } from './clock.js';
+import { hideHint, placeHint, showHint } from './hint.js';
 import { toPond } from './render/fit.js';
 import { createContext, loadSprites, loadTexture } from './render/gl.js';
 import { createIndexBuffer } from './render/index-buffer.js';
@@ -18,7 +19,7 @@ import { fits } from './sim/zones.js';
 
 const WATER_RATE = 10;
 const LONGEST_STEP = 0.1;
-const SWANS = 5;
+const SWANS = 2;
 const FORCED_TIMES = new Map([['day', 0], ['night', 1]]);
 
 const forcedTime = FORCED_TIMES.get(new URLSearchParams(location.search).get('time'));
@@ -96,9 +97,13 @@ canvas.addEventListener('click', ({ clientX, clientY }) => {
   const { left, top, width, height } = canvas.getBoundingClientRect();
   const x = (clientX - left) * canvas.width / width;
   const y = (clientY - top) * canvas.height / height;
-  addSwan(pond, toPond(x, y, canvas.width, canvas.height));
+  if (addSwan(pond, toPond(x, y, canvas.width, canvas.height))) hideHint();
 });
 
 updateWater();
-onResize(canvas, drawPond);
+onResize(canvas, () => {
+  drawPond();
+  placeHint(canvas);
+});
+showHint();
 requestAnimationFrame(frame);

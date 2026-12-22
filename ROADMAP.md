@@ -94,7 +94,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 - [x] Sort swans and lilies by depth
 - [x] Add the flying-away animation and the 40-swan limit
 - [x] Add the rare black swan
-- [ ] Start with two swans and a "click the pond" hint
+- [x] Start with two swans and a "click the pond" hint
 - [ ] Add Space and Enter for keyboard users
 
 **Done when:** a friend can use it without being told anything.

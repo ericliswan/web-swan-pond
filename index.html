@@ -7,10 +7,13 @@
   <style>
     body { margin: 0; }
     canvas { position: fixed; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; touch-action: manipulation; }
+    #hint { position: fixed; left: 0; right: 0; margin: 0; text-align: center; font: 14px ui-monospace, monospace; color: gray; mix-blend-mode: difference; pointer-events: none; user-select: none; -webkit-user-select: none; opacity: 0; visibility: hidden; transition: opacity 1s, visibility 1s; }
+    #hint.shown { opacity: 1; visibility: visible; }
   </style>
 </head>
 <body>
   <canvas id="pond" role="img" aria-label="A pixel-art pond with swans"></canvas>
+  <p id="hint">click the pond</p>
   <script type="module" src="src/main.js"></script>
   <script data-goatcounter="https://ericliswan.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>

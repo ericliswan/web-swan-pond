@@ -147,8 +147,9 @@ test('clicking rocks, plants or past the edge adds nothing, and a crowded spot u
   for (let y = -40; y < 310; y += 7) {
     for (let x = -40; x < 520; x += 7) {
       const before = pond.swans.length;
-      addSwan(pond, { x, y });
-      if (pond.swans.length > before) assert.notEqual(zoneAt(zones, x, y), BLOCKED, `added one at ${x}, ${y}`);
+      const added = addSwan(pond, { x, y });
+      assert.equal(added, pond.swans.length > before ? pond.swans.at(-1) : undefined);
+      if (added) assert.notEqual(zoneAt(zones, x, y), BLOCKED, `added one at ${x}, ${y}`);
       pond.swans.length = Math.min(pond.swans.length, 12);
     }
   }
