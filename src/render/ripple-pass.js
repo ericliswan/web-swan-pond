@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, createProgram } from './gl.js';
+import { createProgram } from './gl.js';
 
 export function createRipplePass(gl) {
   const program = createProgram(gl, `
@@ -38,16 +38,17 @@ void main() {
 
   return (ripples) => {
     gl.useProgram(program);
+    gl.enable(gl.SCISSOR_TEST);
     for (const ripple of ripples) {
       const x = Math.round(ripple.x);
       const y = Math.round(ripple.y);
       const reach = Math.ceil(ripple.radius);
-      gl.viewport(x - reach, y - reach, reach * 2 + 1, reach * 2 + 1);
+      gl.scissor(x - reach, y - reach, reach * 2 + 1, reach * 2 + 1);
       gl.uniform2f(centre, x, y);
       gl.uniform1f(radius, ripple.radius);
       gl.uniform1f(faded, ripple.faded);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
-    gl.viewport(0, 0, WIDTH, HEIGHT);
+    gl.disable(gl.SCISSOR_TEST);
   };
 }

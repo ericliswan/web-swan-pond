@@ -1,6 +1,3 @@
-export const WIDTH = 480;
-export const HEIGHT = 270;
-
 const HEADER = `#version 300 es
 precision highp float;
 precision highp sampler2D;
@@ -40,7 +37,8 @@ export async function loadTexture(gl, name, internalFormat, format) {
 export async function loadSprites() {
   const response = await fetch(new URL('../../assets/sprites.json', import.meta.url));
   const { sprites, placed } = await response.json();
-  return { rects: sprites, placed: placed.map((spot) => ({ rect: sprites[spot.sprite], depth: depthOf(spot, sprites), ...spot })) };
+  const place = (spot) => ({ rect: sprites[spot.sprite], depth: depthOf(spot, sprites), ...spot });
+  return { rects: sprites, placed: { wide: placed.wide.map(place), tall: placed.tall.map(place) } };
 }
 
 // pads lie flat so nothing hides behind them, but a lotus stands up

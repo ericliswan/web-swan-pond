@@ -4,7 +4,7 @@ import { WATER, zoneAt } from './zones.js';
 const CURRENT = 1.6;
 const WEAVE = 0.7;
 const FAR = 78;
-const NEAR = 236;
+const FROM_THE_BOTTOM = 34;
 
 export function movePetals({ petals, lilies, swans, zones, random }, seconds) {
   const afloat = swans.filter((swan) => !swan.risen && !swan.height);
@@ -16,7 +16,7 @@ export function movePetals({ petals, lilies, swans, zones, random }, seconds) {
     petal.x += way.x * seconds;
     petal.y += way.y * seconds;
     if (zoneAt(zones, petal.x, petal.y) !== WATER) {
-      Object.assign(petal, { x: zones.width - 1, y: FAR + random() * (NEAR - FAR) });
+      Object.assign(petal, { x: zones.width - 1, y: FAR + random() * (zones.height - FROM_THE_BOTTOM - FAR) });
     }
   }
 }

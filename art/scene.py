@@ -1,6 +1,118 @@
-"""Compose the whole pond as one still. Running this file writes out/pond-day.png and out/pond-night.png."""
+"""Compose the whole pond as one still, wide or tall. Running this file writes both into out/, by day and by night."""
+
+from types import SimpleNamespace
 
 from swans import *
+
+WIDE = SimpleNamespace(
+    w=480,
+    h=270,
+    shore=shoreline(480),
+    cattails=((62, 30, 2), (371, 32, 3)),
+    ferns=(
+        (-4, 26, 0.2, 62),
+        (2, 8, 0.55, 58),
+        (30, -6, 1.2, 44),
+        (486, 20, math.pi - 0.25, 66),
+        (480, 0, math.pi - 0.7, 60),
+        (440, -8, math.pi - 1.15, 46),
+        (250, -10, 1.3, 34),
+        (212, -10, 1.75, 32),
+    ),
+    rocks=(
+        (30, 262, 92, 52, 0.9),
+        (98, 276, 70, 36, 0.5),
+        (452, 258, 96, 58, 0.95),
+        (388, 276, 72, 36, 0.5),
+        (4, 240, 44, 34, 0.6),
+    ),
+    pads=(
+        (96, 120, 9, 0.6, 0),
+        (113, 113, 6, 2, 1),
+        (84, 131, 5, 4, 2),
+        (122, 124, 4, 1, 0),
+        (356, 108, 8, 2.4, 0),
+        (372, 115, 11, 0.9, 0),
+        (392, 107, 6, 3.6, 1),
+        (351, 120, 4, 0.2, 2),
+        (405, 118, 4, 5, 0),
+        (52, 186, 19, 0.5, 0),
+        (86, 198, 12, 2.2, 1),
+        (30, 206, 11, 3.7, 0),
+        (74, 212, 7, 5.4, 2),
+        (104, 187, 6, 1, 0),
+        (112, 205, 4, 3, 0),
+        (18, 176, 6, 1.2, 2),
+        (420, 170, 14, 2.5, 0),
+        (447, 181, 17, 0.8, 0),
+        (398, 182, 7, 4, 1),
+        (462, 162, 8, 3.4, 2),
+        (434, 196, 7, 1.2, 0),
+        (205, 96, 4, 1, 1),
+        (214, 99, 3, 2, 0),
+        (255, 232, 8, 0.8, 0),
+        (271, 239, 5, 2.6, 1),
+        (243, 240, 4, 4, 2),
+        (141, 221, 13, 2.8, 0),
+        (164, 229, 8, 0.9, 1),
+        (121, 230, 6, 4.4, 0),
+        (176, 221, 4, 1.8, 2),
+        (338, 229, 15, 0.6, 0),
+        (383, 228, 7, 3.2, 1),
+        (314, 236, 6, 2, 2),
+        (359, 221, 5, 5.2, 0),
+        (203, 234, 9, 3.9, 0),
+        (219, 228, 4, 0.7, 1),
+    ),
+    lotuses=((42, 172, 0, 9), (441, 166, 1, 17), (366, 102, 0, 5), (330, 216, 0, 30)),
+)
+# for phones held upright
+TALL = SimpleNamespace(
+    w=240,
+    h=400,
+    shore=shoreline(240),
+    cattails=((72, 28, 2), (164, 32, 3)),
+    ferns=(
+        (-4, 26, 0.2, 52),
+        (2, 6, 0.55, 54),
+        (26, -8, 1.2, 42),
+        (246, 20, math.pi - 0.25, 56),
+        (240, 0, math.pi - 0.7, 54),
+        (208, -10, math.pi - 1.15, 42),
+        (122, -10, 1.4, 32),
+    ),
+    rocks=(
+        (22, 392, 84, 52, 0.9),
+        (78, 406, 60, 36, 0.5),
+        (218, 388, 88, 56, 0.95),
+        (164, 406, 60, 36, 0.5),
+        (4, 368, 40, 34, 0.6),
+    ),
+    pads=(
+        (58, 124, 8, 0.6, 0),
+        (73, 117, 5, 2, 1),
+        (47, 133, 5, 4, 2),
+        (186, 112, 10, 0.9, 0),
+        (202, 105, 5, 3.6, 1),
+        (172, 118, 4, 0.2, 2),
+        (30, 214, 16, 0.5, 0),
+        (58, 224, 10, 2.2, 1),
+        (24, 234, 8, 3.7, 0),
+        (47, 238, 5, 5.4, 2),
+        (208, 284, 16, 0.8, 0),
+        (184, 295, 8, 4, 1),
+        (222, 264, 8, 3.4, 2),
+        (199, 306, 6, 1.2, 0),
+        (60, 346, 13, 2.8, 0),
+        (83, 355, 7, 0.9, 1),
+        (43, 357, 6, 4.4, 0),
+        (150, 361, 9, 0.8, 0),
+        (166, 367, 5, 2.6, 1),
+        (120, 97, 4, 1, 1),
+        (129, 100, 3, 2, 0),
+    ),
+    lotuses=((21, 200, 0, 6), (200, 270, 1, 10), (180, 99, 0, 3)),
+)
 
 
 def put(im, sp, x, y, wl=30, refl=True, ref_h=0.62, seed=1, flip=False):
@@ -9,6 +121,7 @@ def put(im, sp, x, y, wl=30, refl=True, ref_h=0.62, seed=1, flip=False):
         sp = sp[:, ::-1]
     a = np.array(im)
     h, w = sp.shape
+    H, W = a.shape
     if refl:
         rs = np.random.RandomState(seed)
         off = 0
@@ -53,8 +166,8 @@ def over(a, sp, x=0, y=0):
     cell[sp != 255] = sp[sp != 255]
 
 
-def blank():
-    return Image.new("L", (W, H), I["deep"])
+def blank(s):
+    return Image.new("L", (s.w, s.h), I["deep"])
 
 
 def split_foam(im):
@@ -63,16 +176,17 @@ def split_foam(im):
     return np.where(iswater(a), 255, a).astype(np.uint8), foam
 
 
-def far_bank(rnd):
-    im = blank()
+def far_bank(s, rnd):
+    W, shore = s.w, s.shore
+    im = blank(s)
     d = ImageDraw.Draw(im)
     d.polygon([(0, 0)] + [(x, int(shore[x]) - 3) for x in range(W)] + [(W, 0)], fill=I["f0"])
     for lay, (c, h, n, l) in enumerate((("f1", None, 170, 30), ("f2", None, 120, 26), ("f3", "f4", 34, 22))):
-        for _ in range(n):
+        for _ in range(n * W // 480):
             x = rnd.uniform(-10, W + 10)
             b = shore[int(min(W - 1, max(0, x)))]
             y = rnd.uniform(-8 + lay * 8, b - 16 - 0 * lay)
-            if lay == 2 and 130 < x < 330 and rnd.random() < 0.6:
+            if lay == 2 and 130 < x * 480 / W < 330 and rnd.random() < 0.6:
                 continue
             blade(
                 d,
@@ -86,7 +200,7 @@ def far_bank(rnd):
                 0.35,
             )
     a = np.array(im)
-    a[Y >= shore[X] - 3] = I["deep"]
+    a[np.arange(s.h)[:, None] >= shore - 3] = I["deep"]
     im = Image.fromarray(a)
     # shoreline rocks
     x = -8
@@ -111,28 +225,16 @@ def far_bank(rnd):
             if n > 0.7:
                 a[y + 2, x] = I["line1"]
     im = Image.fromarray(a)
-    for x, _, _ in CATTAILS:
+    for x, _, _ in s.cattails:
         waterline(im, x, int(shore[x]) + 6, 8, 2.4, x, gap=0.2)
     return split_foam(im)
 
 
-CATTAILS = ((62, 30, 2), (371, 32, 3))
-FERNS = (
-    (-4, 26, 0.2, 62),
-    (2, 8, 0.55, 58),
-    (30, -6, 1.2, 44),
-    (486, 20, math.pi - 0.25, 66),
-    (480, 0, math.pi - 0.7, 60),
-    (440, -8, math.pi - 1.15, 46),
-    (250, -10, 1.3, 34),
-    (212, -10, 1.75, 32),
-)
 # how far the tip leans in each frame, in pixels, the middle one is the still
 LEANS = (-2, -1, 0, 1, 2)
 
 
-def cattail(d, rnd, lean, x, h, n):
-    y = int(shore[x]) + 6
+def cattail(d, rnd, lean, x, y, h, n):
     for i in range(n + 3):
         q = -math.pi / 2 + rnd.uniform(-0.55, 0.55) + lean / h
         blade(
@@ -160,16 +262,17 @@ def hanging_fern(d, rnd, lean, x, y, q, l):
     fern(d, x, y, q - lean / l, l, ("f4", "f3", "f5") if l > 50 else ("f3", "f2", "f4"))
 
 
-def plants(rnd):
+def plants(s, rnd):
     """every frame of each cattail and fern, back to front"""
     drawn = []
-    for draw_plant, spots in ((cattail, CATTAILS), (hanging_fern, FERNS)):
+    cattails = [(x, int(s.shore[x]) + 6, h, n) for x, h, n in s.cattails]
+    for draw_plant, spots in ((cattail, cattails), (hanging_fern, s.ferns)):
         for spot in spots:
             state = rnd.getstate()
             frames = []
             for lean in LEANS:
                 rnd.setstate(state)
-                im = Image.new("L", (W, H), 255)
+                im = Image.new("L", (s.w, s.h), 255)
                 draw_plant(ImageDraw.Draw(im), rnd, lean, *spot)
                 frames.append(np.array(im))
             drawn.append(frames)
@@ -180,21 +283,13 @@ def still(frames):
     return frames[LEANS.index(0)]
 
 
-def near_bank():
-    im = blank()
-    for i, (x, y, w, h, m) in enumerate(
-        (
-            (30, 262, 92, 52, 0.9),
-            (98, 276, 70, 36, 0.5),
-            (452, 258, 96, 58, 0.95),
-            (388, 276, 72, 36, 0.5),
-            (4, 240, 44, 34, 0.6),
-        )
-    ):
+def near_bank(s):
+    im = blank(s)
+    for i, (x, y, w, h, m) in enumerate(s.rocks):
         rock(im, x, y, w, h, 400 + i, m)
     a = np.array(im)
-    for x in range(W):
-        for y in range(150, H):
+    for x in range(s.w):
+        for y in range(150, s.h):
             if I["r0"] <= a[y, x] <= I["m3"] and iswater(a[y - 1, x]):
                 n = vnoise(np.array([x / 7.0]), np.array([y / 7.0]), 78)[0]
                 if n > 0.35:
@@ -203,14 +298,16 @@ def near_bank():
     return split_foam(a)
 
 
-def front_grass(rnd):
+def front_grass(s, rnd):
+    W, H = s.w, s.h
+    k = W / 480
     im = Image.new("L", (W, H), 255)
     d = ImageDraw.Draw(im)
     for lay, (c, h, n) in enumerate((("f1", None, 60), ("f2", "f3", 52), ("f3", "f4", 46), ("f4", "f5", 22))):
-        for _ in range(n):
+        for _ in range(round(n * k)):
             t = rnd.random()
-            x = rnd.uniform(-5, 130) if rnd.random() < 0.5 else rnd.uniform(355, W + 5)
-            edge = min(x, W - x) / 130
+            x = rnd.uniform(-5, 130 * k) if rnd.random() < 0.5 else rnd.uniform(355 * k, W + 5)
+            edge = min(x, W - x) / (130 * k)
             blade(
                 d,
                 x,
@@ -225,12 +322,13 @@ def front_grass(rnd):
     return np.array(im)
 
 
-def tall_grass():
+def tall_grass(s):
+    W, H = s.w, s.h
     rnd = random.Random(13)
     im = Image.new("L", (W, H), 255)
     d = ImageDraw.Draw(im)
     for lay, (c, h, n) in enumerate((("f1", None, 110), ("f2", "f3", 90), ("f3", "f4", 80), ("f4", "f5", 34))):
-        for _ in range(n):
+        for _ in range(n * W // 480):
             x = W * rnd.betavariate(0.45, 0.45)
             corner = math.exp(-((min(x, W - x) / 34) ** 2))
             blade(
@@ -247,45 +345,6 @@ def tall_grass():
     return np.array(im)
 
 
-PADS = (
-    (96, 120, 9, 0.6, 0),
-    (113, 113, 6, 2, 1),
-    (84, 131, 5, 4, 2),
-    (122, 124, 4, 1, 0),
-    (356, 108, 8, 2.4, 0),
-    (372, 115, 11, 0.9, 0),
-    (392, 107, 6, 3.6, 1),
-    (351, 120, 4, 0.2, 2),
-    (405, 118, 4, 5, 0),
-    (52, 186, 19, 0.5, 0),
-    (86, 198, 12, 2.2, 1),
-    (30, 206, 11, 3.7, 0),
-    (74, 212, 7, 5.4, 2),
-    (104, 187, 6, 1, 0),
-    (112, 205, 4, 3, 0),
-    (18, 176, 6, 1.2, 2),
-    (420, 170, 14, 2.5, 0),
-    (447, 181, 17, 0.8, 0),
-    (398, 182, 7, 4, 1),
-    (462, 162, 8, 3.4, 2),
-    (434, 196, 7, 1.2, 0),
-    (205, 96, 4, 1, 1),
-    (214, 99, 3, 2, 0),
-    (255, 232, 8, 0.8, 0),
-    (271, 239, 5, 2.6, 1),
-    (243, 240, 4, 4, 2),
-    (141, 221, 13, 2.8, 0),
-    (164, 229, 8, 0.9, 1),
-    (121, 230, 6, 4.4, 0),
-    (176, 221, 4, 1.8, 2),
-    (338, 229, 15, 0.6, 0),
-    (383, 228, 7, 3.2, 1),
-    (314, 236, 6, 2, 2),
-    (359, 221, 5, 5.2, 0),
-    (203, 234, 9, 3.9, 0),
-    (219, 228, 4, 0.7, 1),
-)
-LOTUSES = ((42, 172, 0, 9), (441, 166, 1, 17), (366, 102, 0, 5), (330, 216, 0, 30))
 LOTUS_KEY = {"1": "k1", "2": "k2", "3": "k3", "y": "ye"}
 PETAL = np.array([[I["k3"], I["k2"]]], np.uint8)
 FIREFLY = (
@@ -296,15 +355,21 @@ FIREFLY = (
 FIREFLY_KEY = {".": 255, "m": I["m3"], "y": I["ye"]}
 
 
-def pads(im):
+def pads(s, im):
     d = ImageDraw.Draw(im)
-    for p in PADS:
+    for p in s.pads:
         pad(d, *p)
-    for x, y, f, _ in LOTUSES:
+    for x, y, f, _ in s.lotuses:
         stamp(im, LOTUS, LOTUS_KEY, x, y, f)
 
 
-def swans(im):
+def swans(s, im):
+    if s is TALL:
+        rings(im, 128, 178, 3, (25, 35, 46))
+        rings(im, 104, 272, 8, (25, 34, 46))
+        put(im, black(swim()), 107, 180, seed=7, flip=True)
+        put(im, swim(), 82, 274, seed=2)
+        return
     rings(im, 228, 166, 3, (25, 35, 46, 58))
     rings(im, 322, 140, 8, (25, 34))
     rings(im, 170, 136, 12, (23, 31))
@@ -323,6 +388,7 @@ def swans(im):
 
 
 def petals(rnd, a):
+    H, W = a.shape
     spots = []
     for _ in range(60):
         x, y = rnd.randint(0, W - 3), rnd.randint(72, H - 10)
@@ -332,33 +398,34 @@ def petals(rnd, a):
     return spots
 
 
-def layers(rnd):
-    far, foam = far_bank(rnd)
-    swaying = plants(rnd)
-    near, near_foam = near_bank()
+def layers(s, rnd):
+    far, foam = far_bank(s, rnd)
+    swaying = plants(s, rnd)
+    near, near_foam = near_bank(s)
     over(foam, near_foam)
-    return {"foam": foam, "far-bank": far, "near-bank": near, "front-grass": front_grass(rnd)}, swaying
+    return {"foam": foam, "far-bank": far, "near-bank": near, "front-grass": front_grass(s, rnd)}, swaying
 
 
-def build():
+def build(s):
     rnd = random.Random(4)
-    parts, swaying = layers(rnd)
-    a = water()
+    parts, swaying = layers(s, rnd)
+    a = water(s)
     over(a, parts["foam"])
     over(a, parts["far-bank"])
     for frames in swaying:
         over(a, still(frames))
     im = Image.fromarray(a)
-    pads(im)
-    swans(im)
+    pads(s, im)
+    swans(s, im)
     a = np.array(im)
     over(a, parts["near-bank"])
-    im = Image.fromarray(a)
-    put(im, walk(), 408, 240, wl=36, refl=False)
-    a = np.array(im)
+    if s is WIDE:
+        im = Image.fromarray(a)
+        put(im, walk(), 408, 240, wl=36, refl=False)
+        a = np.array(im)
     over(a, parts["front-grass"])
     petal_spots = petals(rnd, a)
-    grass = tall_grass()
+    grass = tall_grass(s)
     over(grass, parts["front-grass"])
     parts["front-grass"] = grass
     over(a, grass)
@@ -370,7 +437,8 @@ if __name__ == "__main__":
 
     out = Path(__file__).parent / "out"
     out.mkdir(exist_ok=True)
-    scene, *_ = build()
-    for k, name in enumerate(("day", "night")):
-        img = Image.fromarray(pal(k)[scene])
-        img.resize((W * 4, H * 4), Image.NEAREST).save(out / f"pond-{name}.png")
+    for file, s in (("pond", WIDE), ("pond-tall", TALL)):
+        scene, *_ = build(s)
+        for k, name in enumerate(("day", "night")):
+            img = Image.fromarray(pal(k)[scene])
+            img.resize((s.w * 4, s.h * 4), Image.NEAREST).save(out / f"{file}-{name}.png")

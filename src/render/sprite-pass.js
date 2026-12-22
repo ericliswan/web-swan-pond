@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, createProgram } from './gl.js';
+import { createProgram } from './gl.js';
 
 export function createSpritePass(gl, sheet) {
   const program = createProgram(gl, `
@@ -22,15 +22,16 @@ void main() {
     gl.useProgram(program);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, sheet);
+    gl.enable(gl.SCISSOR_TEST);
     for (const { rect, x, y, flip } of sprites) {
       const left = Math.round(x);
       const top = Math.round(y);
-      gl.viewport(left, top, rect.w, rect.h);
+      gl.scissor(left, top, rect.w, rect.h);
       gl.uniform4i(source, rect.x, rect.y, rect.w, rect.h);
       gl.uniform2i(corner, left, top);
       gl.uniform1i(mirrored, flip);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
-    gl.viewport(0, 0, WIDTH, HEIGHT);
+    gl.disable(gl.SCISSOR_TEST);
   };
 }

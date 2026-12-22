@@ -1,5 +1,5 @@
 import { fit } from './fit.js';
-import { WIDTH, HEIGHT, createProgram } from './gl.js';
+import { createProgram } from './gl.js';
 import { SMOOTH_NOISE } from './noise.js';
 
 export function createPalettePass(gl, palette, noise) {
@@ -59,7 +59,7 @@ void main() {
     gl.uniform1i(canvasHeight, height);
     gl.uniform1i(scale, view.scale);
     gl.uniform2i(crop, view.left, view.top);
-    gl.uniform2f(shown, Math.min(WIDTH, width / view.scale), Math.min(HEIGHT, height / view.scale));
+    gl.uniform2f(shown, Math.min(view.width, width / view.scale), Math.min(view.height, height / view.scale));
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D, noise);
     gl.activeTexture(gl.TEXTURE1);

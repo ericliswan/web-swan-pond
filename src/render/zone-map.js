@@ -1,6 +1,6 @@
-export async function loadZones() {
+export async function loadZones(shape) {
   const image = new Image();
-  image.src = new URL('../../assets/zones.png', import.meta.url);
+  image.src = new URL(`../../assets/${shape}/zones.png`, import.meta.url);
   await image.decode();
   const { width, height } = image;
   const context = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d');
@@ -11,5 +11,5 @@ export async function loadZones() {
     const [r, g, b] = data.subarray(i * 4);
     return (r & g) | (g & b) | (r & b);
   });
-  return { width, cells };
+  return { width, height, cells };
 }

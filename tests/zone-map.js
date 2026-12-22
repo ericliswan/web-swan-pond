@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 
-export function readZones() {
-  const png = readFileSync(new URL('../assets/zones.png', import.meta.url));
+export function readZones(shape = 'wide') {
+  const png = readFileSync(new URL(`../assets/${shape}/zones.png`, import.meta.url));
   const width = png.readUInt32BE(16);
   const height = png.readUInt32BE(20);
   const packed = [];
@@ -21,5 +21,5 @@ export function readZones() {
       cells[y * width + x] = rows[y * (width + 1) + x + 1] + [0, left, up, (left + up) >> 1, nearest][filter];
     }
   }
-  return { width, cells };
+  return { width, height, cells };
 }

@@ -19,7 +19,7 @@ def load(name):
 def place(a, petals):
     sheet = load("sprites")
     info = json.loads((ASSETS / "sprites.json").read_text())
-    for p in info["placed"]:
+    for p in info["placed"]["wide"]:
         if (p["sprite"] == "petal") == petals and p.get("pad", 0) < APPROVED_PADS:
             r = info["sprites"][p["sprite"]]
             sp = sheet[r["y"] : r["y"] + r["h"], r["x"] : r["x"] + r["w"]]
@@ -27,18 +27,18 @@ def place(a, petals):
 
 
 def rebuild():
-    a = water()
-    over(a, load("foam"))
-    over(a, load("far-bank"))
+    a = water(WIDE)
+    over(a, load("wide/foam"))
+    over(a, load("wide/far-bank"))
     place(a, petals=False)
     im = Image.fromarray(a)
-    swans(im)
+    swans(WIDE, im)
     a = np.array(im)
-    over(a, load("near-bank"))
+    over(a, load("wide/near-bank"))
     im = Image.fromarray(a)
     put(im, walk(), 408, 240, wl=36, refl=False)
     a = np.array(im)
-    over(a, load("front-grass"))
+    over(a, load("wide/front-grass"))
     place(a, petals=True)
     return a
 
@@ -54,7 +54,7 @@ def water_from_export():
 
     draw.noise_table = exported_table
     draw.cell_points = lambda seed: np.dstack([points[:, :64], points[:, 64:]])
-    return water()
+    return water(WIDE)
 
 
 if __name__ == "__main__":
@@ -64,7 +64,7 @@ if __name__ == "__main__":
         rebuilt = colours[scene].repeat(4, 0).repeat(4, 1)
         differs = (rebuilt != still).any(axis=2)[::4, ::4]
         differs[REDRAWN] = False
-        differs[tall_grass() != 255] = False
+        differs[tall_grass(WIDE) != 255] = False
         # the swans got darker at night after the stills were approved, the day one still checks their shape
         if name == "night":
             differs[(scene >= I["s0"]) & (scene <= I["oh"])] = False
@@ -72,6 +72,6 @@ if __name__ == "__main__":
         print(f"{name}: {wrong} pixels differ from the still, {MISPLACED_FOAM} allowed")
         assert wrong <= MISPLACED_FOAM
 
-    changed = (water() != water_from_export()).mean()
+    changed = (water(WIDE) != water_from_export()).mean()
     print(f"water: {changed:.2%} of pixels change with the exported noise, {NOISE_LIMIT:.0%} allowed")
     assert changed <= NOISE_LIMIT

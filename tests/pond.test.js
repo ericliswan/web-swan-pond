@@ -13,7 +13,8 @@ const zones = readZones();
 // 41 used to get wedged in a notch in the far bank
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 41];
 
-test('5 swans left alone for 10 minutes never overlap, hit a rock or get stuck', () => {
+for (const shape of ['wide', 'tall']) test(`5 swans left alone for 10 minutes in the ${shape} pond never overlap, hit a rock or get stuck`, () => {
+  const zones = readZones(shape);
   for (const seed of SEEDS) {
     const pond = createPond(zones, createRandom(seed), 5);
     const last = pond.swans.map(({ x, y }) => ({ x, y, trying: 0, walking: 0 }));
@@ -172,10 +173,11 @@ test('swans added from the keyboard land all over the open water', () => {
   assert.ok(Math.min(...across) < 120 && Math.max(...across) > 360);
 });
 
-test('the 41st swan makes the oldest one fly off, and a full pond keeps going', () => {
+for (const shape of ['wide', 'tall']) test(`the 41st swan makes the oldest one fly off, and a full ${shape} pond keeps going`, () => {
+  const zones = readZones(shape);
   const random = createRandom(3);
   const pond = createPond(zones, createRandom(1), 0);
-  const click = () => addSwan(pond, { x: random() * zones.width, y: random() * 270 });
+  const click = () => addSwan(pond, { x: random() * zones.width, y: random() * zones.height });
   while (pond.swans.length < 40) click();
   for (let i = 0; i < 60 * 30; i++) updatePond(pond, SECONDS);
   assert.equal(pond.leaving.length, 0);
@@ -220,14 +222,15 @@ test('swans push lilies out of the way and they drift back to where they started
   pond.lilies.forEach((lily, n) => assert.ok(distance(lily, pads[n]) < 0.5, `lily ${n} never got back`));
 });
 
-test('petals keep drifting on the water without bunching up', () => {
-  const petals = Array.from({ length: 40 }, (_, n) => ({ x: 12 * n, y: 90 + 3 * n }));
+for (const shape of ['wide', 'tall']) test(`petals keep drifting on the water in the ${shape} pond without bunching up`, () => {
+  const zones = readZones(shape);
+  const petals = Array.from({ length: 40 }, (_, n) => ({ x: zones.width / 40 * n, y: 90 + 3 * n }));
   const pond = createPond(zones, createRandom(1), 3, [{ x: 200, y: 150, radius: 13 }], petals);
   for (let i = 0; i < 60 * 300; i++) {
     updatePond(pond, SECONDS);
     for (const { x, y } of pond.petals) assert.equal(zoneAt(zones, x, y), WATER, `on land at ${x}, ${y}`);
   }
-  for (let top = 75; top < 250; top += 25) {
+  for (let top = 75; top < zones.height - 20; top += 25) {
     const close = pond.petals.filter(({ y }) => y >= top && y < top + 25).length;
     assert.ok(close < 15, `${close} petals between ${top} and ${top + 25}`);
   }

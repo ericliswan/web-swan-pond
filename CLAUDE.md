@@ -46,7 +46,7 @@ Ask before pushing, changing the spec, or adding a dependency.
 
 - `draw.py`: palette, noise, water, rocks, ferns, lily pads.
 - `swans.py`: one function per pose, drawn at 8x and reduced to pixels.
-- `scene.py`: draws the layers and puts them together as one still.
+- `scene.py`: draws the layers and puts them together as stills. `WIDE` and `TALL` say what goes where in the desktop and phone ponds.
 - `export.py`: writes the files the site loads into `assets/`.
 - `check.py`: rebuilds the approved stills from `assets/` and compares them.
 

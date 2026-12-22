@@ -45,9 +45,9 @@ export function findWay(pond, swan) {
 }
 
 export function pickSpot(pond, random, suits = () => true) {
-  const { width, cells } = pond.zones;
+  const { width, height } = pond.zones;
   for (let i = 0; i < SPOT_TRIES; i++) {
-    const spot = { x: random() * width, y: random() * cells.length / width };
+    const spot = { x: random() * width, y: random() * height };
     if (suits(spot) && isOpen(pond, spot)) return spot;
   }
 }

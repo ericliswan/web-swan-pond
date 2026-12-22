@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, createProgram } from './gl.js';
+import { createProgram } from './gl.js';
 
 const FLATNESS = 0.28;
 
@@ -30,16 +30,17 @@ void main() {
     gl.useProgram(program);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, ground);
+    gl.enable(gl.SCISSOR_TEST);
     for (const shadow of shadows) {
       if (shadow.radius <= 0) continue;
       const x = Math.round(shadow.x);
       const y = Math.round(shadow.y);
       const tall = Math.ceil(shadow.radius * FLATNESS);
-      gl.viewport(x - shadow.radius, y - tall, shadow.radius * 2 + 1, tall * 2 + 1);
+      gl.scissor(x - shadow.radius, y - tall, shadow.radius * 2 + 1, tall * 2 + 1);
       gl.uniform2f(centre, x, y);
       gl.uniform1f(radius, shadow.radius);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
-    gl.viewport(0, 0, WIDTH, HEIGHT);
+    gl.disable(gl.SCISSOR_TEST);
   };
 }

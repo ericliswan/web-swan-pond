@@ -1,10 +1,10 @@
 const FIREFLIES = 30;
 const GLOWS_FOR = 2.2;
 
-export function createFireflies(random) {
+export function createFireflies(random, { width, height }) {
   const fireflies = Array.from({ length: FIREFLIES }, () => ({
     // the cosine keeps most of them by the plants at the top and bottom
-    home: { x: 50 + random() * 380, y: 140 - 92 * Math.cos(Math.PI * random()) },
+    home: { x: 50 + random() * (width - 100), y: height / 2 + 5 - (height / 2 - 43) * Math.cos(Math.PI * random()) },
     pace: 0.25 + random() * 0.3,
     every: 3.5 + random() * 3,
     age: random() * 100,

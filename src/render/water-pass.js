@@ -1,7 +1,7 @@
-import { WIDTH, createProgram } from './gl.js';
+import { createProgram } from './gl.js';
 import { SMOOTH_NOISE } from './noise.js';
 
-export function createWaterPass(gl, noise, bank) {
+export function createWaterPass(gl, noise) {
   const program = createProgram(gl, `${SMOOTH_NOISE}
 uniform sampler2D bank;
 uniform float time;
@@ -43,7 +43,7 @@ float depthAt(vec2 pixel) {
 
 vec2 pondAt(vec2 pixel) {
   float depth = depthAt(pixel);
-  return vec2((pixel.x - ${WIDTH / 2}.0) / depth / 46.0, log(depth) * 7.6);
+  return vec2((pixel.x - float(textureSize(bank, 0).x) / 2.0) / depth / 46.0, log(depth) * 7.6);
 }
 
 int openWater(float tone) {
@@ -69,7 +69,7 @@ int reflection(vec2 pixel) {
   float below = pixel.y - shoreAt(pixel.x);
   if (below > 46.0) return -1;
   float sway = sin(6.2832 * waves(pixel) * 2.0);
-  float x = clamp(pixel.x + round(sway * clamp(below / 10.0, 0.0, 2.0)), 0.0, ${WIDTH - 1}.0);
+  float x = clamp(pixel.x + round(sway * clamp(below / 10.0, 0.0, 2.0)), 0.0, float(textureSize(bank, 0).x - 1));
   float shore = shoreAt(x);
   below = pixel.y - shore;
   float end = mix(12.0, 46.0, layeredNoise(pixel / vec2(11.0, 1.6) + vec2(time * 0.2, 0.0), EDGE, 2));
@@ -85,7 +85,7 @@ void main() {
   vec2 pixel = floor(gl_FragCoord.xy);
   float swell = 0.035 * sin(6.2832 * waves(pixel));
   float base = layeredNoise(pondAt(pixel) * vec2(0.75, 2.0) + vec2(time * 0.04, 0.0), BASE, 3) + swell;
-  int tone = openWater(base + (pixel.y - 120.0) / 900.0 - 0.14 * (1.0 - smoothstep(60.0, 130.0, pixel.y)));
+  int tone = openWater(base + (pixel.y - 120.0) * 0.3 / float(textureSize(bank, 0).y) - 0.14 * (1.0 - smoothstep(60.0, 130.0, pixel.y)));
   int mirrored = reflection(pixel);
   if (mirrored >= 0) tone = mirrored;
   index = vec4(float(tone) / 255.0);
@@ -96,7 +96,7 @@ void main() {
   gl.useProgram(program);
   gl.uniform1i(gl.getUniformLocation(program, 'bank'), 1);
 
-  return (seconds) => {
+  return (seconds, bank) => {
     gl.useProgram(program);
     gl.uniform1f(time, seconds);
     gl.activeTexture(gl.TEXTURE0);

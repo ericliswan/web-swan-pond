@@ -5,7 +5,6 @@ import math
 import random
 from PIL import Image, ImageDraw
 
-W, H = 480, 270
 # ---------- palette: (name, day, night) ----------
 P = [
     ("abyss", "#0f3b3f", "#081420"),
@@ -118,20 +117,23 @@ def worley(x, y, s):
 
 
 # ---------- water ----------
-X, Y = np.meshgrid(np.arange(W), np.arange(H))
-xs = np.arange(W)
-shore = (
-    58 + 16 * np.abs((xs - 225) / 240.0) ** 2.0 + 5 * np.sin(xs / 37.0) + 3 * np.sin(xs / 13.0 + 1)
-).astype(int)
+def shoreline(width):
+    xs = np.arange(width)
+    return (
+        58 + 16 * np.abs((xs - 225) / 240.0) ** 2.0 + 5 * np.sin(xs / 37.0) + 3 * np.sin(xs / 13.0 + 1)
+    ).astype(int)
 
 
-def water(t=0):
+def water(scene, t=0):
+    W, H, shore = scene.w, scene.h, scene.shore
+    X, Y = np.meshgrid(np.arange(W), np.arange(H))
+    xs = np.arange(W)
     dep = (Y + 70) / 200.0  # perspective: far = squashed
     u = (X - W / 2) / dep / 46.0
     v = np.log(dep) * 7.6
     base = fbm(u * 0.75 + t * 0.1, v * 2.0, 3, 3)
     img = np.full((H, W), I["w2"], np.uint8)
-    tone = base + (Y - 120) / 900.0
+    tone = base + (Y - 120) / (H / 0.3)
     for th, n in ((0.40, "w1"),):
         img[tone < th] = I[n]
     img[tone > 0.53] = I["w3"]
@@ -264,7 +266,7 @@ def rock(im, cx, cy, w, h, seed, moss=0.5):
                 cy + h / 2 * r * math.copysign(abs(s) ** 0.75, s) * (1 if s < 0 else 0.8),
             )
         )
-    m = Image.new("L", (W, H), 0)
+    m = Image.new("L", im.size, 0)
     ImageDraw.Draw(m).polygon(pts, fill=1)
     M = np.array(m) > 0
     a = np.array(im)
@@ -282,7 +284,7 @@ def rock(im, cx, cy, w, h, seed, moss=0.5):
     nx = (sx - cx) / w
     lum = 2.35 - nh * 3.4 - nx * 1.3 + (rs.rand(k) - 0.5) * 0.9
     v = lum[f] + (fbm(xs_ / 5.0, ys / 3.0, seed + 5, 2) - 0.5) * 0.9
-    top = np.full(W, 999)
+    top = np.full(im.width, 999)
     np.minimum.at(top, xs_, ys)
     dt = ys - top[xs_]
     v = v + (dt < 2) * 0.8
@@ -318,7 +320,7 @@ def waterline(im, cx, cy, rx, ry, seed, c="line2", arc=(0, 360), gap=0.35):
             continue
         x = int(round(cx + math.cos(th) * rx))
         y = int(round(cy + math.sin(th) * ry))
-        if 0 <= x < W and 0 <= y < H and a[y, x] <= I["line2"]:
+        if 0 <= x < im.width and 0 <= y < im.height and a[y, x] <= I["line2"]:
             a[y, x] = I[c]
     im.paste(Image.fromarray(a))
 
@@ -366,6 +368,6 @@ def stamp(im, rows, key, x, y, flip=False):
     for j, r in enumerate(rows):
         r = r[::-1] if flip else r
         for i, ch in enumerate(r):
-            if ch in key and 0 <= y + j < H and 0 <= x + i < W:
+            if ch in key and 0 <= y + j < im.height and 0 <= x + i < im.width:
                 a[y + j, x + i] = I[key[ch]]
     im.paste(Image.fromarray(a))

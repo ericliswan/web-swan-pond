@@ -1,10 +1,10 @@
-import { WIDTH, HEIGHT, createProgram } from './gl.js';
+import { createProgram } from './gl.js';
 import { BELOW } from './swan-sprite.js';
 
 const SQUASH = 0.62;
 const SWAY = 4;
 
-export function createReflectionPass(gl, sheet, water) {
+export function createReflectionPass(gl, sheet) {
   const program = createProgram(gl, `
 uniform sampler2D sheet;
 uniform sampler2D water;
@@ -50,22 +50,23 @@ void main() {
   gl.useProgram(program);
   gl.uniform1i(gl.getUniformLocation(program, 'water'), 1);
 
-  return (sprites, seconds) => {
+  return (sprites, seconds, water) => {
     gl.useProgram(program);
     gl.uniform1f(time, seconds);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, sheet);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, water);
+    gl.enable(gl.SCISSOR_TEST);
     for (const { rect, x, y, rise, flip } of sprites) {
       const left = Math.round(x);
       const top = Math.round(y) + rect.h - BELOW + 1 + rise * 2;
-      gl.viewport(left - SWAY, top, rect.w + SWAY * 2, Math.floor((rect.h - BELOW) * SQUASH));
+      gl.scissor(left - SWAY, top, rect.w + SWAY * 2, Math.floor((rect.h - BELOW) * SQUASH));
       gl.uniform4i(source, rect.x, rect.y, rect.w, rect.h);
       gl.uniform2i(corner, left, top);
       gl.uniform1i(mirrored, flip);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
-    gl.viewport(0, 0, WIDTH, HEIGHT);
+    gl.disable(gl.SCISSOR_TEST);
   };
 }
