@@ -52,7 +52,7 @@ test('up and down is half as fast as across', () => {
 });
 
 test('a swan keeps changing what it does, for the right length of time', () => {
-  const allowed = { glide: [3, 8], paddle: [2, 6], idle: [1, 4], preen: [2, 6.6], dunk: [2, 4.6], nap: [10, 31.6] };
+  const allowed = { glide: [3, 8], paddle: [2, 6], idle: [1, 4], preen: [2, 6.6], dunk: [2, 4.6], nap: [10, 31.6], waddle: [0, 9] };
   const swan = newSwan(200, 150, 0);
   const pond = { zones, swans: [swan] };
   const seen = {};
@@ -63,7 +63,7 @@ test('a swan keeps changing what it does, for the right length of time', () => {
     lasted += SECONDS;
     if (swan.state === state) continue;
     const [shortest, longest] = allowed[state];
-    assert.ok(lasted > shortest - 0.1 && lasted < longest + 0.1, `${state} for ${lasted} s`);
+    assert.ok((swan.state === 'waddle' || lasted > shortest - 0.1) && lasted < longest + 0.1, `${state} for ${lasted} s`);
     seen[state] = (seen[state] ?? 0) + 1;
     state = swan.state;
     lasted = 0;

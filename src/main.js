@@ -7,11 +7,12 @@ import { createReflectionPass } from './render/reflection-pass.js';
 import { onResize } from './render/resize.js';
 import { createRipplePass } from './render/ripple-pass.js';
 import { createSpritePass } from './render/sprite-pass.js';
-import { dropletSprite, swanSprite } from './render/swan-sprite.js';
+import { dropletSprite, legsSprite, swanSprite } from './render/swan-sprite.js';
 import { createWaterPass } from './render/water-pass.js';
 import { loadZones } from './render/zone-map.js';
 import { createPond, updatePond } from './sim/pond.js';
 import { createRandom } from './sim/random.js';
+import { fits } from './sim/zones.js';
 
 const WATER_RATE = 10;
 const LONGEST_STEP = 0.1;
@@ -53,15 +54,20 @@ function updateWater() {
 }
 
 function drawPond() {
-  const swans = [...pond.swans].sort((a, b) => a.y - b.y).map((swan) => swanSprite(swan, rects));
+  const byDepth = [...pond.swans].sort((a, b) => a.y - b.y);
+  const swans = byDepth.map((swan) => swanSprite(swan, rects));
+  const isAfloat = (_, i) => fits(zones, byDepth[i].x, byDepth[i].y);
+  const ashore = byDepth.flatMap((swan, i) => (isAfloat(swan, i) ? [] : [legsSprite(swan, rects), swans[i]]));
   scene.bind();
   drawLayer(water.texture);
   drawReflections(swans, waterUpdates / WATER_RATE);
   drawRipples(pond.ripples);
   [foam, farBank].forEach(drawLayer);
   const droplets = pond.droplets.map((droplet) => dropletSprite(droplet, rects));
-  drawSprites([...placed, ...swans, ...droplets]);
-  [nearBank, frontGrass].forEach(drawLayer);
+  drawSprites([...placed, ...swans.filter(isAfloat), ...droplets]);
+  drawLayer(nearBank);
+  drawSprites(ashore);
+  drawLayer(frontGrass);
   showScene(scene.texture, nightNow());
 }
 

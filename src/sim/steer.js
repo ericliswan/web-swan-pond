@@ -1,10 +1,14 @@
-import { fits } from './zones.js';
+import { fits, stands, wades } from './zones.js';
 
 const SPACE = 36;
 // the first one is tiny, otherwise it picks ways it cant take a single step along
 const LOOKS = [0.01, 1, 6, 12, 18, 24, 30, 36];
 const TURN = Math.PI / 6;
 const TURNS = [0, 1, -1, 2, -2, 3, -3];
+const WALK = { shortest: 16, longest: 40 };
+const WALK_TRIES = 60;
+// theres not much water beside the banks, so without this they hardly ever get out
+const AWAY_FROM_BANK = 0.015;
 
 export function distance(from, to) {
   return Math.hypot(to.x - from.x, (to.y - from.y) * 2);
@@ -18,15 +22,15 @@ export function ahead({ x, y }, angle, along) {
   return { x: x + Math.cos(angle) * along, y: y + Math.sin(angle) * along / 2 };
 }
 
-export function isOpen({ zones, swans }, spot, swan) {
-  return fits(zones, spot.x, spot.y) && swans.every((other) => {
+export function isOpen({ zones, swans }, spot, swan, hasRoom = fits) {
+  return hasRoom(zones, spot.x, spot.y) && swans.every((other) => {
     const apart = distance(spot, other);
     return other === swan || apart > SPACE || (swan && apart > distance(swan, other));
   });
 }
 
-export function isClear(pond, swan, angle, reach) {
-  return LOOKS.every((along) => along > reach || isOpen(pond, ahead(swan, angle, along), swan));
+export function isClear(pond, swan, angle, reach, hasRoom) {
+  return LOOKS.every((along) => along > reach || isOpen(pond, ahead(swan, angle, along), swan, hasRoom));
 }
 
 export function findWay(pond, swan) {
@@ -43,6 +47,18 @@ export function pickSpot(pond, random) {
   let spot;
   do {
     spot = { x: random() * width, y: random() * cells.length / width };
-  } while (!isOpen(pond, spot));
+  } while (!isOpen(pond, spot) || (!stands(pond.zones, spot.x, spot.y + 14) && random() > AWAY_FROM_BANK));
   return spot;
+}
+
+export function pickWalk(pond, swan) {
+  const { zones } = pond;
+  const afloat = fits(zones, swan.x, swan.y);
+  for (let i = 0; i < WALK_TRIES; i++) {
+    const angle = swan.random() * 2 * Math.PI;
+    const along = WALK.shortest + swan.random() * (WALK.longest - WALK.shortest);
+    const { x, y } = ahead(swan, angle, along);
+    const canStop = stands(zones, x, y) || (!afloat && fits(zones, x, y));
+    if (canStop && isClear(pond, swan, angle, along, wades)) return { x, y };
+  }
 }

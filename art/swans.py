@@ -5,6 +5,7 @@ from draw import *
 S = 8  # drawing scale
 WATERLINE = 30
 NECK = 10  # only head and neck above this row
+STRIDE = 4
 
 
 class Spr:
@@ -354,6 +355,25 @@ def walk():
     s.poly([(18, 29.6), (19.8, 29.8), (17.4, 36), (18.4, 37.6), (12.6, 37.8), (15.6, 35.8)], "b1")
     s.poly([(24, 29.4), (25.8, 29.2), (28, 34.4), (29.6, 36.6), (24.6, 36.4), (26.4, 34.6)], "b0")
     return s.done()
+
+
+def legs(angle, step=None):
+    """The legs below the waterline row, for a swan facing this way. Steps 0 to 3 are a walk, otherwise it stands."""
+    dx, dy = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+
+    def spot(along, across):
+        return 21 + along * dx - across * dy, 36 + (along * dy + across * dx) / 2
+
+    s = Spr(42, 40)
+    for far in (1, -1):
+        along = far * (2 if step is None else (STRIDE, 0, -STRIDE, 0)[step])
+        lift = 1.4 if step == (3 if far == 1 else 1) else 0
+        (hip, _), (x, y) = spot(along / 3, far * 3), spot(along, far * 3)
+        foot = [(a, b - lift) for a, b in (spot(along - 1.4, far * 3), spot(along + 4, far * 3))]
+        colour = "b0" if far == 1 and dx < -0.1 else "b1"
+        s.tube([(hip, 28), (x, y - lift)], lambda t: 1.7, colour)
+        s.tube(foot, lambda t: 1.4 + 2.8 * abs(dy) * t, colour)
+    return s.done()[WATERLINE + 1 :]
 
 
 def recolor(sp, m):

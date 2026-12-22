@@ -81,7 +81,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 - [x] Redraw the dunking swan with a rounder, fluffier bum
 - [x] Add dunking with droplets
 - [x] Add napping, more often at night
-- [ ] Add walking on the bank, and getting in and out of the water
+- [x] Add walking on the bank, and getting in and out of the water
 - [ ] Add following
 
 **Done when:** five swans left alone for ten minutes never get stuck or overlap badly.

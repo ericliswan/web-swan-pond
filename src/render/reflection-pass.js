@@ -58,9 +58,9 @@ void main() {
     gl.bindTexture(gl.TEXTURE_2D, sheet);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, water);
-    for (const { rect, x, y, flip } of sprites) {
+    for (const { rect, x, y, rise, flip } of sprites) {
       const left = Math.round(x);
-      const top = Math.round(y) + WATERLINE + 1;
+      const top = Math.round(y) + WATERLINE + 1 + rise * 2;
       gl.viewport(left - SWAY, top, rect.w + SWAY * 2, ROWS);
       gl.uniform4i(source, rect.x, rect.y, rect.w, rect.h);
       gl.uniform2i(corner, left, top);

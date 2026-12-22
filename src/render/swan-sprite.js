@@ -5,6 +5,9 @@ export const WATERLINE = 30;
 const VIEWS = ['side', 'front-side', 'front', 'front-side', 'side', 'back-side', 'back', 'back-side'];
 const FACES_RIGHT = [0, 1, 7];
 const FRAME_DISTANCE = 4;
+// a dip with every step, so it rocks from side to side
+const WADDLE = [0, 3, 1, 2];
+const LEGS = 6;
 const LOOKS = [null, 'look-0', null, 'look-1'];
 const LOOK_SECONDS = 0.8;
 const NIBBLES = [0, 1, 0, 1, 0, 1, 1, 1];
@@ -21,12 +24,21 @@ const POSES = {
 
 export function swanSprite(swan, rects) {
   const { x, y, heading } = swan;
+  const rise = Math.round(swan.risen * LEGS);
   return {
     rect: rects[`swan-${pose(swan)}`],
     x: x - 21,
-    y: y - WATERLINE,
+    y: y - WATERLINE - rise,
+    rise,
     flip: FACES_RIGHT.includes(heading),
   };
+}
+
+export function legsSprite(swan, rects) {
+  const { heading, paddled, speed } = swan;
+  const { x, y, rise, flip } = swanSprite(swan, rects);
+  const rect = rects[`legs-${VIEWS[heading]}-${speed > 0 ? Math.floor(paddled / FRAME_DISTANCE) % 4 : 'stand'}`];
+  return { rect: { ...rect, h: rise < LEGS ? rise : rect.h }, x, y: y + WATERLINE + 1, flip };
 }
 
 export function dropletSprite({ x, y, height }, rects) {
@@ -37,7 +49,8 @@ function pose(swan) {
   const { heading, paddled, state, left } = swan;
   if (isPosing(swan)) return POSES[state](swan);
   const look = state === 'idle' && pick(LOOKS, left / LOOK_SECONDS);
-  return `${VIEWS[heading]}-${look || Math.floor(paddled / FRAME_DISTANCE) % 4}`;
+  const step = Math.floor(paddled / FRAME_DISTANCE) % 4;
+  return `${VIEWS[heading]}-${look || (state === 'waddle' ? WADDLE[step] : step)}`;
 }
 
 function fromEnds({ left, lasts }) {

@@ -11,6 +11,8 @@ ASSETS = Path(__file__).parent.parent / "assets"
 CENTRED_NOISE = (3, 4, 5, 31, 32, 33, 34, 41, 42)
 SCREEN_NOISE = (9, 21, 22, 23)
 CELL_SEED = 7
+# the widest picture every phone can load
+SHEET_WIDTH = 2048
 
 
 def save(name, a):
@@ -34,7 +36,9 @@ def lotus_sprite():
 
 def sprites(petal_spots):
     drawn = {"lotus": lotus_sprite(), "petal": PETAL, "droplet": np.array([[I["s4"]]], np.uint8), "swan-dip": dip(), "swan-sleep": sleep()}
-    for name, (view, dx, dy) in VIEWS.items():
+    for turn, (name, (view, dx, dy)) in enumerate(VIEWS.items()):
+        for step in (0, 1, 2, 3, None):
+            drawn[f"legs-{name}-{'stand' if step is None else step}"] = legs(270 - 45 * turn, step)
         for i, frame in enumerate(paddle(view(), dx, dy)):
             drawn[f"swan-{name}-{i}"] = frame
         for i, turned in enumerate(looks(name)):
@@ -49,14 +53,18 @@ def sprites(petal_spots):
     placed += [{"sprite": "lotus", "x": x, "y": y, "flip": bool(f)} for x, y, f in LOTUSES]
     placed += [{"sprite": "petal", "x": x, "y": y, "flip": False} for x, y in petal_spots]
 
-    sheet = np.full((max(len(a) for a in drawn.values()), sum(a.shape[1] for a in drawn.values())), 255, np.uint8)
+    tallest = max(len(a) for a in drawn.values())
     rects = {}
-    x = 0
+    x = y = 0
     for name, a in drawn.items():
         h, w = a.shape
-        over(sheet, a, x)
-        rects[name] = {"x": x, "y": 0, "w": w, "h": h}
+        if x + w > SHEET_WIDTH:
+            x, y = 0, y + tallest
+        rects[name] = {"x": x, "y": y, "w": w, "h": h}
         x += w
+    sheet = np.full((y + tallest, SHEET_WIDTH), 255, np.uint8)
+    for name, r in rects.items():
+        over(sheet, drawn[name], r["x"], r["y"])
     save("sprites", sheet)
     (ASSETS / "sprites.json").write_text(json.dumps({"sprites": rects, "placed": placed}))
 
