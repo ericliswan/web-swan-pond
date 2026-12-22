@@ -107,17 +107,12 @@ def zones(far, near):
 def faded(scene, colours):
     h, w = scene.shape
     y, x = np.mgrid[:h, :w]
-    corner = 46
+    corner, mist = 80, 52
     past_x = abs(x + 0.5 - w / 2) - (w / 2 - corner)
     past_y = abs(y + 0.5 - h / 2) - (h / 2 - corner)
     inside = corner - np.hypot(np.maximum(past_x, 0), np.maximum(past_y, 0)) - np.minimum(np.maximum(past_x, past_y), 0)
-    broad, fine = CENTRED_NOISE[:2]
-    wobble = 14 * vnoise(x / 40, y / 26, broad) + 6 * vnoise(x / 9, y / 6, fine) - 10
-    dark = scene == I["f1"]
-    leaf = (scene >= I["f1"]) & (scene <= I["c2"])
-    poke = np.select([~leaf | (dark & (y < 100)), y > 100, scene == I["f2"]], [0, 9, 5], 13)
-    t = np.clip((inside + wobble + poke - 12) / 12, 0, 1)
-    pond = (t * t * (3 - 2 * t) * np.clip(inside / 3, 0, 1))[..., None]
+    t = np.clip(inside / mist, 0, 1)
+    pond = (t * t * (3 - 2 * t))[..., None]
     return np.round(colours[-1] * (1 - pond) + colours[scene] * pond).astype(np.uint8)
 
 

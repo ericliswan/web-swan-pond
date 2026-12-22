@@ -48,7 +48,7 @@ const drawShadows = createShadowPass(gl);
 const drawRipples = createRipplePass(gl);
 const drawSprites = createSpritePass(gl, sheet);
 const drawGrass = createGrassPass(gl);
-const showScene = createPalettePass(gl, palette, noise);
+const showScene = createPalettePass(gl, palette);
 
 let scene;
 let pond;
