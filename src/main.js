@@ -1,12 +1,12 @@
-import { WIDTH, HEIGHT, createContext, loadTexture } from './render/gl.js';
+import { createContext, loadTexture } from './render/gl.js';
 import { createIndexBuffer } from './render/index-buffer.js';
 import { createPalettePass } from './render/palette-pass.js';
 
 const WATER = 3;
 
 const canvas = document.getElementById('pond');
-canvas.width = WIDTH;
-canvas.height = HEIGHT;
+canvas.width = canvas.clientWidth;
+canvas.height = canvas.clientHeight;
 
 const gl = createContext(canvas);
 const scene = createIndexBuffer(gl);
