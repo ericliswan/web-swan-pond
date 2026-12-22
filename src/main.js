@@ -1,5 +1,5 @@
-import { nightAmount } from './clock.js';
 import { hideHint, placeHint, showHint } from './hint.js';
+import { nightNow, tintPage } from './page.js';
 import { fireflySprite } from './render/firefly-sprite.js';
 import { SCENES, fit, toPond } from './render/fit.js';
 import { createContext, loadSprites, loadTexture } from './render/gl.js';
@@ -26,14 +26,12 @@ const WATER_RATE = 10;
 const CALM_WATER_RATE = 2;
 const LONGEST_STEP = 0.1;
 const SWANS = 2;
-const FORCED_TIMES = new Map([['day', 0], ['night', 1]]);
 
-const forcedTime = FORCED_TIMES.get(new URLSearchParams(location.search).get('time'));
 const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const canvas = document.getElementById('pond');
 const gl = createContext(canvas);
 if (!gl) {
-  showStill(canvas, nightNow);
+  showStill(canvas);
   throw new Error('This browser has no WebGL2, so the pond is a still picture.');
 }
 const [palette, noise, sheet, { rects, placed }, ...scenes] = await Promise.all([
@@ -59,10 +57,6 @@ let waterUpdates = 0;
 let windTime = 0;
 let nextUpdate = 0;
 let lastFrame;
-
-function nightNow() {
-  return forcedTime ?? nightAmount(new Date());
-}
 
 function show(shape) {
   scene = scenes.find((one) => one.shape === shape);
@@ -117,6 +111,7 @@ function drawPond() {
   const night = nightNow();
   const out = fireflies.slice(0, Math.round(fireflies.length * night));
   drawSprites(out.filter(({ glow }) => glow > 0).map((firefly) => fireflySprite(firefly, rects)));
+  tintPage(night);
   showScene(picture.texture, night);
 }
 

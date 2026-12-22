@@ -149,5 +149,6 @@ if __name__ == "__main__":
         save(f"{shape}/zones", zones(parts["far-bank"], parts["near-bank"]))
         scenes[shape] = s, swaying, petal_spots
     save("palette", np.stack([pal(0), pal(1)]))
+    (ASSETS / "page.css").write_text(f":root {{ --day-page: {P[-1][1]}; --night-page: {P[-1][2]}; }}\n")
     sprites(scenes)
     save("noise", noise())
