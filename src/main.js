@@ -57,10 +57,13 @@ function updateWater() {
 }
 
 function drawPond() {
-  const byDepth = [...pond.swans].sort((a, b) => a.y - b.y);
+  const byDepth = [...pond.swans, ...pond.leaving].sort((a, b) => a.y - b.y);
   const swans = byDepth.map((swan) => swanSprite(swan, rects));
-  const isAfloat = (_, i) => fits(zones, byDepth[i].x, byDepth[i].y);
-  const ashore = byDepth.flatMap((swan, i) => (isAfloat(swan, i) ? [] : [legsSprite(swan, rects), swans[i]]));
+  const isAfloat = (_, i) => {
+    const { x, y } = byDepth[i].leftFrom ?? byDepth[i];
+    return fits(zones, x, y);
+  };
+  const ashore = byDepth.flatMap((swan, i) => (isAfloat(swan, i) ? [] : [...(swan.flown ? [] : [legsSprite(swan, rects)]), swans[i]]));
   scene.bind();
   drawLayer(water.texture);
   drawReflections(swans, waterUpdates / WATER_RATE);

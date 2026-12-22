@@ -36,7 +36,7 @@ test('5 swans left alone for 10 minutes never overlap, hit a rock or get stuck',
 test('a swan goes around another one in its way', () => {
   const swan = createSwan(120, 150, 0, createRandom(1));
   const other = createSwan(200, 150, 0, createRandom(2));
-  const pond = { zones, swans: [swan, other], ripples: [], splashes: [], droplets: [] };
+  const pond = { zones, swans: [swan, other], leaving: [], ripples: [], splashes: [], droplets: [] };
   for (let i = 0; i < 60 * 20 && swan.x < 260; i++) {
     Object.assign(swan, { state: 'paddle', left: 5, target: { x: 300, y: 150 } });
     Object.assign(other, { state: 'idle', left: 5 });
@@ -69,7 +69,7 @@ test('swans get out on the bank and back in, only where it touches the water', (
 test('a swan following another one stays just behind it', () => {
   const leader = createSwan(150, 150, 0, createRandom(1));
   const swan = createSwan(60, 190, 4, createRandom(2));
-  const pond = { zones, swans: [leader, swan], ripples: [], splashes: [], droplets: [] };
+  const pond = { zones, swans: [leader, swan], leaving: [], ripples: [], splashes: [], droplets: [] };
   const spots = [{ x: 350, y: 150 }, { x: 350, y: 200 }, { x: 150, y: 200 }];
   for (let i = 0; i < 60 * 40; i++) {
     if (distance(leader, spots[0]) < 20 && spots.length > 1) spots.shift();
@@ -95,7 +95,7 @@ test('the same seed gives the same pond', () => {
 test('dunking throws up a splash, and leaves rings once the swan is back up', () => {
   const swan = createSwan(200, 150, 0, createRandom(1));
   Object.assign(swan, { state: 'dunk', left: 2, speed: 16 });
-  const pond = { zones, swans: [swan], ripples: [], splashes: [], droplets: [] };
+  const pond = { zones, swans: [swan], leaving: [], ripples: [], splashes: [], droplets: [] };
   let [splashed, most] = [0, 0];
   while (swan.state === 'dunk') {
     assert.ok(pond.ripples.every(({ radius }) => radius < 8), 'only dots from the droplets so far');
@@ -156,5 +156,26 @@ test('clicking rocks, plants or past the edge adds nothing, and a crowded spot u
   pond.swans.forEach((swan, n) => {
     assert.ok(fits(zones, swan.x, swan.y) || stands(zones, swan.x, swan.y));
     for (const other of pond.swans.slice(n + 1)) assert.ok(distance(swan, other) > 36);
+  });
+});
+
+test('the 41st swan makes the oldest one fly off, and a full pond keeps going', () => {
+  const random = createRandom(3);
+  const pond = createPond(zones, createRandom(1), 0);
+  const click = () => addSwan(pond, { x: random() * zones.width, y: random() * 270 });
+  while (pond.swans.length < 40) click();
+  for (let i = 0; i < 60 * 30; i++) updatePond(pond, SECONDS);
+  assert.equal(pond.leaving.length, 0);
+  const [oldest, next] = pond.swans;
+  while (pond.leaving.length === 0) click();
+  assert.deepEqual([pond.leaving[0], pond.swans[0], pond.swans.length], [oldest, next, 40]);
+  let flying = 0;
+  for (; pond.leaving.length > 0; flying += SECONDS) {
+    updatePond(pond, SECONDS);
+    assert.ok(flying < 10, `still at ${oldest.x}, ${oldest.y}`);
+  }
+  assert.ok(oldest.x < 0 || oldest.x > zones.width || oldest.height > oldest.y, 'gone before it was off the screen');
+  pond.swans.forEach((swan, n) => {
+    for (const other of pond.swans.slice(n + 1)) assert.ok(distance(swan, other) > 35.9);
   });
 });

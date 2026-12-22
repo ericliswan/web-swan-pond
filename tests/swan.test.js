@@ -58,14 +58,16 @@ test('a swan keeps changing what it does, for the right length of time', () => {
   const seen = {};
   let state = swan.state;
   let lasted = 0;
+  let walkingTo;
   for (let i = 0; i < 60 * 600; i++) {
     updateSwan(swan, pond, SECONDS);
     lasted += SECONDS;
-    if (swan.state === state) continue;
+    if (swan.state === state && (state !== 'waddle' || swan.target === walkingTo)) continue;
     const [shortest, longest] = allowed[state];
     assert.ok((swan.state === 'waddle' || lasted > shortest - 0.1) && lasted < longest + 0.1, `${state} for ${lasted} s`);
     seen[state] = (seen[state] ?? 0) + 1;
     state = swan.state;
+    walkingTo = swan.target;
     lasted = 0;
   }
   assert.ok(seen.glide > seen.idle && seen.paddle > seen.idle && seen.idle > 10 && seen.preen > 5 && seen.dunk > 5, JSON.stringify(seen));

@@ -31,6 +31,7 @@ void main() {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, ground);
     for (const shadow of shadows) {
+      if (shadow.radius <= 0) continue;
       const x = Math.round(shadow.x);
       const y = Math.round(shadow.y);
       const tall = Math.ceil(shadow.radius * FLATNESS);

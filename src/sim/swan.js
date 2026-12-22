@@ -1,4 +1,4 @@
-import { ahead, angleTo, distance, findWay, isClear, isOpen, pickSpot, pickWalk } from './steer.js';
+import { ahead, angleTo, distance, findWay, isClear, isOpen, pickSwim, pickWalk } from './steer.js';
 import { fits, footing, stands, wades } from './zones.js';
 
 const STATES = {
@@ -10,6 +10,7 @@ const STATES = {
   dunk: { chance: 1, shortest: 2, longest: 3, speed: 0, sideOn: true, afloat: true },
   follow: { chance: 2, shortest: 5, longest: 15, speed: 20, afloat: true },
   arrive: { chance: 0, shortest: 0.6, longest: 0.6, speed: 0, sideOn: true },
+  leave: { chance: 0, speed: 0 },
   nap: { chance: 0.25, atNight: 2, shortest: 10, longest: 30, speed: 0, sideOn: true },
 };
 const SPEED_UP = 12;
@@ -101,10 +102,10 @@ function chooseWay(swan, pond) {
     return angleTo(swan, walk);
   }
   if (!swan.target || hasReached(swan, swan.target) || !isOpen(pond, swan.target, swan)) {
-    swan.target = pickSpot(pond, swan.random);
+    swan.target = pickSwim(pond, swan.random);
   }
-  const way = findWay(pond, swan);
-  if (way === undefined) swan.target = pickSpot(pond, swan.random);
+  const way = swan.target && findWay(pond, swan);
+  if (way === undefined) swan.target = pickSwim(pond, swan.random);
   return way ?? swan.angle;
 }
 

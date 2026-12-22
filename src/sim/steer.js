@@ -8,6 +8,7 @@ const TURNS = [0, 1, -1, 2, -2, 3, -3];
 const WALK = { shortest: 16, longest: 40 };
 const WALK_TRIES = 60;
 const FARTHEST = 60;
+const SPOT_TRIES = 1000;
 // theres not much water beside the banks, so without this they hardly ever get out
 const AWAY_FROM_BANK = 0.015;
 
@@ -43,13 +44,16 @@ export function findWay(pond, swan) {
   return turn === undefined ? undefined : straight + Math.abs(turn) * swan.side * TURN;
 }
 
-export function pickSpot(pond, random) {
+export function pickSpot(pond, random, suits = () => true) {
   const { width, cells } = pond.zones;
-  let spot;
-  do {
-    spot = { x: random() * width, y: random() * cells.length / width };
-  } while (!isOpen(pond, spot) || (!stands(pond.zones, spot.x, spot.y + 14) && random() > AWAY_FROM_BANK));
-  return spot;
+  for (let i = 0; i < SPOT_TRIES; i++) {
+    const spot = { x: random() * width, y: random() * cells.length / width };
+    if (suits(spot) && isOpen(pond, spot)) return spot;
+  }
+}
+
+export function pickSwim(pond, random) {
+  return pickSpot(pond, random, ({ x, y }) => stands(pond.zones, x, y + 14) || random() < AWAY_FROM_BANK);
 }
 
 export function nearestOpen(pond, spot, hasRoom) {

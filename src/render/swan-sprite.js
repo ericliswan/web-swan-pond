@@ -21,6 +21,11 @@ const KICK_SECONDS = 0.15;
 const TUCK_SECONDS = 0.4;
 const FOLD_SECONDS = 0.12;
 const FLAP_HEIGHT = 3;
+const BEATS = [0, 1, 2, 1];
+const BEAT_SECONDS = 0.11;
+const OPENS_FOR = 0.1;
+// how far the wings reach below the body when they beat down
+const WING_DROP = 14;
 const SPLASH_FRAMES = { splash: 5, kick: 3 };
 
 const POSES = {
@@ -35,8 +40,9 @@ const POSES = {
 
 export function swanSprite(swan, rects) {
   const { x, y, heading } = swan;
-  const rise = Math.round(swan.risen * LEGS + swan.height);
-  const rect = rects[`swan-${pose(swan)}`];
+  const name = pose(swan);
+  const rise = Math.round(swan.risen * LEGS + swan.height) - (name.startsWith('fly') ? WING_DROP : 0);
+  const rect = rects[`swan-${name}`];
   return {
     rect,
     x: x - rect.w / 2,
@@ -68,7 +74,8 @@ export function dropletSprite({ x, y, height, size }, rects) {
 }
 
 function pose(swan) {
-  const { heading, paddled, state, left } = swan;
+  const { heading, paddled, state, left, flown } = swan;
+  if (flown) return flown < OPENS_FOR ? 'land-1' : `fly-${pick(BEATS, flown / BEAT_SECONDS)}`;
   if (isPosing(swan)) return POSES[state](swan);
   const look = state === 'idle' && pick(LOOKS, left / LOOK_SECONDS);
   const step = Math.floor(paddled / FRAME_DISTANCE) % 4;
