@@ -1,7 +1,8 @@
 import { fits } from './zones.js';
 
 const SPACE = 36;
-const LOOKS = [1, 6, 12, 18, 24, 30, 36];
+// the first one is tiny, otherwise it picks ways it cant take a single step along
+const LOOKS = [0.01, 1, 6, 12, 18, 24, 30, 36];
 const TURN = Math.PI / 6;
 const TURNS = [0, 1, -1, 2, -2, 3, -3];
 
