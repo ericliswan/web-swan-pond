@@ -19,7 +19,7 @@ const [palette, noise, ...layers] = await Promise.all([
   ...LAYERS.map((name) => loadTexture(gl, name, gl.R8, gl.RED)),
 ]);
 const scene = createIndexBuffer(gl);
-const drawWater = createWaterPass(gl, noise);
+const drawWater = createWaterPass(gl, noise, layers[LAYERS.indexOf('far-bank')]);
 const drawLayer = createLayerPass(gl);
 const showScene = createPalettePass(gl, palette);
 

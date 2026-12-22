@@ -1,8 +1,9 @@
 import { WIDTH, createProgram } from './gl.js';
 
-export function createWaterPass(gl, noise) {
+export function createWaterPass(gl, noise, bank) {
   const program = createProgram(gl, `
 uniform sampler2D noise;
+uniform sampler2D bank;
 uniform float time;
 out vec4 index;
 
@@ -17,18 +18,22 @@ const int LINE2 = 7;
 
 // which 128px tile of noise.png to read, same order as art/export.py
 const int BASE = 0;
-const int SPIKE_HEIGHT = 2;
 const int WARP_X = 3;
 const int WARP_Y = 5;
 const int THICKNESS = 7;
 const int START_ANGLE = 9;
-const int SPEED = 10;
 const int WOBBLE = 9;
+const int SPEED = 10;
 const int EDGE = 10;
-const int DEEP_EDGE = 11;
 const int CELL_POINTS = 13;
 
 const vec2 CELL_SCALE = vec2(0.9, 1.6);
+
+// water tone for each bank colour, palette numbers 8 to 22
+const int REFLECTED[15] = int[](
+  ABYSS, ABYSS, DEEP, W1, W2,
+  DEEP, W1, W2, W2,
+  ABYSS, ABYSS, DEEP, W1, W2, W2);
 
 float cell(ivec2 p, int tile) {
   return texelFetch(noise, (p & 127) + ivec2(0, tile * 128), 0).r;
@@ -129,52 +134,52 @@ int lightLine(vec2 pixel) {
   return pixelsAway < width - 1.0 ? LINE2 : LINE1;
 }
 
-float triangle(float x, float period, float shift) {
-  return 1.0 - abs(fract((x + shift) / period) * 2.0 - 1.0);
+float shoreAt(float x) {
+  return floor(58.0 + 16.0 * pow(abs(x - 225.0) / 240.0, 2.0) + 5.0 * sin(x / 37.0) + 3.0 * sin(x / 13.0 + 1.0));
 }
 
-// 0 for open water, 1 in the reflection of the trees, 2 in its darkest part
+// the far bank upside down, squashed to 70% by skipping rows, or -1 for open water
 int reflection(vec2 pixel) {
-  float wobble = trunc((smoothNoise(vec2(pixel.y / 2.2, 3.0 + time * 0.5), WOBBLE) - 0.5) * 9.0);
-  float x = clamp(pixel.x + wobble, 0.0, ${WIDTH - 1}.0);
-  float shore = floor(58.0 + 16.0 * pow(abs(x - 225.0) / 240.0, 2.0) + 5.0 * sin(x / 37.0) + 3.0 * sin(x / 13.0 + 1.0));
-  float spike = 14.0
-    + 34.0 * pow(triangle(x, 61.0, 10.0), 1.4) * (0.4 + 0.6 * smoothNoise(vec2(x / 61.0, 0.0), SPIKE_HEIGHT))
-    + 22.0 * pow(triangle(x, 37.0, 4.0), 1.3)
-    + 8.0 * triangle(x, 17.0, 0.0);
-  float below = pixel.y - shore;
-  if (below < spike * 0.42 * (0.7 + 0.6 * layeredNoise(pixel / vec2(9.0, 2.0), DEEP_EDGE, 2))) return 2;
-  return below < spike * (0.75 + 0.5 * layeredNoise(pixel / vec2(7.0, 2.0), EDGE, 2)) ? 1 : 0;
+  float below = pixel.y - shoreAt(pixel.x);
+  if (below > 46.0) return -1;
+  float sway = sin(pixel.y * 1.1 + time * 1.3 + 4.0 * smoothNoise(vec2(pixel.y / 3.0, time * 0.3), WOBBLE));
+  float x = clamp(pixel.x + round(sway * clamp(below / 10.0, 0.0, 2.0)), 0.0, ${WIDTH - 1}.0);
+  float shore = shoreAt(x);
+  below = pixel.y - shore;
+  float end = mix(12.0, 46.0, layeredNoise(pixel / vec2(11.0, 1.6) + vec2(time * 0.2, 0.0), EDGE, 2));
+  if (below > end) return -1;
+
+  ivec2 source = ivec2(int(x) / 3 * 3 + 1, max(shore - floor(below / 0.7) - 1.0, 0.0));
+  int seen = int(texelFetch(bank, source, 0).r * 255.0 + 0.5);
+  int tone = seen < 8 || seen > 22 ? DEEP : REFLECTED[seen - 8];
+  return below > end * 0.6 ? max(tone, DEEP) : tone;
 }
 
 void main() {
   vec2 pixel = floor(gl_FragCoord.xy);
   float base = layeredNoise(pondAt(pixel) * vec2(0.75, 2.0), BASE, 3);
-  int shade = reflection(pixel);
+  int tone = openWater(base + (pixel.y - 120.0) / 900.0 - 0.14 * (1.0 - smoothstep(60.0, 130.0, pixel.y)));
+  int mirrored = reflection(pixel);
+  if (mirrored >= 0) tone = mirrored;
+
   int line = lightLine(pixel);
-  int lineAbove = lightLine(pixel - vec2(1.0, 2.0));
-
-  int tone = openWater(base + (pixel.y - 120.0) / 900.0);
-  if (shade == 1) tone = base > 0.5 ? W1 : DEEP;
-  if (shade == 2) tone = base > 0.56 ? DEEP : ABYSS;
-
-  if (line > 0) {
-    if (shade == 0) tone = line;
-    if (shade == 1) tone = line == LINE2 ? LINE1 : W3;
-    if (shade == 2) tone = W2;
-  } else if (lineAbove > 0) {
-    tone = max(tone - 1, ABYSS);
-  }
+  if (line > 0) tone = mirrored >= 0 ? tone + 2 : line;
+  else if (lightLine(pixel - vec2(1.0, 2.0)) > 0) tone = max(tone - 1, ABYSS);
   index = vec4(float(tone) / 255.0);
 }`);
 
   const time = gl.getUniformLocation(program, 'time');
+
+  gl.useProgram(program);
+  gl.uniform1i(gl.getUniformLocation(program, 'bank'), 1);
 
   return (seconds) => {
     gl.useProgram(program);
     gl.uniform1f(time, seconds);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, noise);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, bank);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }
