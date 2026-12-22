@@ -102,7 +102,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 ## 9. A livelier pond
 
 - [x] Make lilies bob and get nudged by swans
-- [ ] Drift petals across the water
+- [x] Drift petals across the water
 - [ ] Sway the grass, ferns and cattails
 - [ ] Fill out the bottom of the scene with taller grass and more lilies
 - [ ] Add fireflies at night

@@ -1,7 +1,7 @@
 import { distance } from './steer.js';
 import { WATER, zoneAt } from './zones.js';
 
-const SWAN = 13;
+export const SWAN = 13;
 const PUSH = 3;
 const DRIFT_BACK = 0.25;
 const SLOW_DOWN = 2.5;
@@ -35,7 +35,7 @@ export function moveLilies({ lilies, swans, zones }, seconds) {
   }
 }
 
-function push(way, lily, from, room) {
+export function push(way, lily, from, room) {
   const apart = distance(from, lily);
   if (apart >= room || apart === 0) return;
   const hard = (room - apart) / apart * PUSH;
