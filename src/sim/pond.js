@@ -33,6 +33,7 @@ export function createPond(zones, random, count, lilies = [], petals = []) {
     ripples: [],
     splashes: [],
     droplets: [],
+    sounds: [],
   };
   for (let i = 0; i < count; i++) spawn(pond, pickSpot(pond, random), Math.floor(random() * 8));
   return pond;
@@ -48,6 +49,7 @@ export function addSwan(pond, clicked) {
   if (pond.swans.length === MAX_SWANS) sendOff(pond, pond.swans.shift());
   const swan = spawn(pond, spot, pond.random() < 0.5 ? 0 : 4);
   arrive(swan, onBank);
+  pond.sounds.push('honk');
   return swan;
 }
 
@@ -62,9 +64,9 @@ export function updatePond(pond, seconds, night = 0) {
     const wasUp = swan.height > 0;
     updateSwan(swan, pond, seconds, night);
     if (['paddle', 'follow'].includes(swan.state)) leaveWake(pond.ripples, swan);
-    if (!wasUnder && isUnder(swan)) hitWater(pond, swan);
+    if (!wasUnder && isUnder(swan)) hitWater(pond, swan, 'dip');
     if (wasUp && swan.height === 0 && !swan.risen) {
-      hitWater(pond, swan);
+      hitWater(pond, swan, 'splash');
       leaveRings(pond.ripples, swan);
     }
     if (isUnder(swan) && swan.random() < KICKS * seconds) kick(pond, swan);
@@ -74,7 +76,9 @@ export function updatePond(pond, seconds, night = 0) {
     }
   }
   for (const swan of pond.leaving) {
+    const wasWaiting = !swan.flown;
     flyOff(swan, seconds);
+    if (wasWaiting && swan.flown) pond.sounds.push('flap');
     if (!swan.flown || swan.height > SKIMS || !fits(pond.zones, swan.x, swan.y)) continue;
     leaveWake(pond.ripples, swan);
     if (swan.random() < RUNNING_KICKS * seconds) kick(pond, swan);
@@ -96,12 +100,13 @@ function spawn(pond, { x, y }, heading) {
 }
 
 function sendOff(pond, swan) {
-  if (isUnder(swan)) hitWater(pond, swan);
+  if (isUnder(swan)) hitWater(pond, swan, 'dip');
   takeOff(swan, pond.zones.width);
   pond.leaving.push(swan);
 }
 
-function hitWater(pond, swan) {
+function hitWater(pond, swan, sound) {
+  pond.sounds.push(sound);
   pond.splashes.push({ kind: 'splash', x: swan.x, y: swan.y, age: 0 });
   splash(pond.droplets, swan, REACH, THROWN_UP, swan.random);
 }

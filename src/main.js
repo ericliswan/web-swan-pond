@@ -20,6 +20,7 @@ import { createFireflies, moveFireflies } from './sim/fireflies.js';
 import { addSwan, addSwanAnywhere, createPond, updatePond } from './sim/pond.js';
 import { createRandom } from './sim/random.js';
 import { fits } from './sim/zones.js';
+import { playSound, wakeSound } from './sound.js';
 import { showStill } from './still.js';
 
 const WATER_RATE = 10;
@@ -124,11 +125,13 @@ function frame(now) {
   const seconds = Math.min((now - (lastFrame ?? now)) / 1000, LONGEST_STEP);
   lastFrame = now;
   updatePond(pond, seconds, nightNow());
+  pond.sounds.splice(0).forEach(playSound);
   moveFireflies(fireflies, seconds);
   drawPond();
 }
 
 canvas.addEventListener('click', ({ clientX, clientY }) => {
+  wakeSound();
   const { left, top, width, height } = canvas.getBoundingClientRect();
   const x = (clientX - left) * canvas.width / width;
   const y = (clientY - top) * canvas.height / height;
@@ -137,6 +140,7 @@ canvas.addEventListener('click', ({ clientX, clientY }) => {
 
 window.addEventListener('keydown', ({ key, repeat, ctrlKey, altKey, metaKey }) => {
   if (![' ', 'Enter'].includes(key) || repeat || ctrlKey || altKey || metaKey) return;
+  wakeSound();
   if (addSwanAnywhere(pond)) hideHint();
 });
 

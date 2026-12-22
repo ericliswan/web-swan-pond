@@ -129,4 +129,4 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 
 ## Ideas for later
 
-Cygnets, honking when you click a swan, sound, rain, cherry blossom season, bread.
+Cygnets, honking when you click a swan, rain, cherry blossom season, bread.
