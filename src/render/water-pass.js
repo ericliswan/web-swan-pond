@@ -10,9 +10,15 @@ const int W1 = 2;
 const int W2 = 3;
 const int W3 = 4;
 const int W4 = 5;
+const int LINE1 = 6;
+const int LINE2 = 7;
 
 // which 128px tile of noise.png to read, same order as art/export.py
 const int BASE = 0;
+const int WARP_X = 3;
+const int WARP_Y = 5;
+const int THICKNESS = 7;
+const int CELL_POINTS = 13;
 
 float cell(ivec2 p, int tile) {
   return texelFetch(noise, (p & 127) + ivec2(0, tile * 128), 0).r;
@@ -39,8 +45,38 @@ float layeredNoise(vec2 p, int tile, int layers) {
   return sum / total;
 }
 
-int baseTone(float y, vec2 uv) {
-  float tone = layeredNoise(uv * vec2(0.75, 2.0), BASE, 3) + (y - 120.0) / 900.0;
+vec2 cellPoint(ivec2 c) {
+  ivec2 at = (c & 63) + ivec2(0, CELL_POINTS * 128);
+  return vec2(texelFetch(noise, at, 0).r, texelFetch(noise, at + ivec2(64, 0), 0).r);
+}
+
+// 0 on the border between two cells, bigger further in
+float distanceToEdge(vec2 p) {
+  ivec2 home = ivec2(floor(p));
+  float nearest = 9.0;
+  float second = 9.0;
+  for (int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+      ivec2 c = home + ivec2(x, y);
+      float d = distance(vec2(c) + cellPoint(c), p);
+      second = min(second, max(nearest, d));
+      nearest = min(nearest, d);
+    }
+  }
+  return second - nearest;
+}
+
+float depthAt(vec2 pixel) {
+  return (pixel.y + 70.0) / 200.0;
+}
+
+vec2 pondAt(vec2 pixel) {
+  float depth = depthAt(pixel);
+  return vec2((pixel.x - ${WIDTH / 2}.0) / depth / 46.0, log(depth) * 7.6);
+}
+
+int baseTone(vec2 pixel) {
+  float tone = layeredNoise(pondAt(pixel) * vec2(0.75, 2.0), BASE, 3) + (pixel.y - 120.0) / 900.0;
   if (tone < 0.33) return DEEP;
   if (tone < 0.40) return W1;
   if (tone > 0.63) return W4;
@@ -48,11 +84,26 @@ int baseTone(float y, vec2 uv) {
   return W2;
 }
 
+// 0 for no line, otherwise LINE1 or the brighter LINE2 in its middle
+int lightLine(vec2 pixel) {
+  vec2 pond = pondAt(pixel);
+  vec2 warp = vec2(
+    layeredNoise(pond * 1.1, WARP_X, 2),
+    layeredNoise(pond * 1.1 + vec2(9.0, 0.0), WARP_Y, 2)) - 0.5;
+  float edge = distanceToEdge(pond * vec2(1.05, 1.25) + warp * 1.5);
+  float thickness = (layeredNoise(pond * vec2(0.8, 0.9), THICKNESS, 2) - 0.40) * 0.22
+    * clamp(1.25 - depthAt(pixel) * 0.18, 0.6, 1.2);
+  if (edge < thickness * 0.42 - 0.012) return LINE2;
+  return edge < thickness ? LINE1 : 0;
+}
+
 void main() {
   vec2 pixel = floor(gl_FragCoord.xy);
-  float depth = (pixel.y + 70.0) / 200.0;
-  vec2 uv = vec2((pixel.x - ${WIDTH / 2}.0) / depth / 46.0, log(depth) * 7.6);
-  index = vec4(float(baseTone(pixel.y, uv)) / 255.0);
+  int tone = baseTone(pixel);
+  int line = lightLine(pixel);
+  if (line > 0) tone = line;
+  else if (lightLine(pixel - vec2(1.0, 2.0)) > 0) tone -= 1;
+  index = vec4(float(tone) / 255.0);
 }`);
 
   return () => {
