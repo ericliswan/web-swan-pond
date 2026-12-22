@@ -35,7 +35,7 @@ def lotus_sprite():
 
 
 def sprites(petal_spots):
-    drawn = {"lotus": lotus_sprite(), "petal": PETAL, "droplet": np.array([[I["s4"]]], np.uint8), "swan-dip": dip(), "swan-sleep": sleep()}
+    drawn = {"lotus": lotus_sprite(), "petal": PETAL, "swan-dip": dip(), "swan-sleep": sleep()}
     for turn, (name, (view, dx, dy)) in enumerate(VIEWS.items()):
         for step in (0, 1, 2, 3, None):
             drawn[f"legs-{name}-{'stand' if step is None else step}"] = legs(270 - 45 * turn, step)
@@ -46,6 +46,11 @@ def sprites(petal_spots):
     for i in range(2):
         drawn[f"swan-preen-{i}"] = preen(i)
         drawn[f"swan-dunk-{i}"] = dunk(i)
+    for i in range(3):
+        drawn[f"droplet-{i + 1}"] = droplet(i + 1)
+        drawn[f"kick-{i}"] = kick(i)
+    for i in range(5):
+        drawn[f"splash-{i}"] = splash(i)
     placed = []
     for i, p in enumerate(PADS):
         drawn[f"pad-{i}"], x, y = pad_sprite(p)

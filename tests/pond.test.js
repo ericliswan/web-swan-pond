@@ -36,7 +36,7 @@ test('5 swans left alone for 10 minutes never overlap, hit a rock or get stuck',
 test('a swan goes around another one in its way', () => {
   const swan = createSwan(120, 150, 0, createRandom(1));
   const other = createSwan(200, 150, 0, createRandom(2));
-  const pond = { zones, swans: [swan, other], ripples: [], droplets: [] };
+  const pond = { zones, swans: [swan, other], ripples: [], splashes: [], droplets: [] };
   for (let i = 0; i < 60 * 20 && swan.x < 260; i++) {
     Object.assign(swan, { state: 'paddle', left: 5, target: { x: 300, y: 150 } });
     Object.assign(other, { state: 'idle', left: 5 });
@@ -69,7 +69,7 @@ test('swans get out on the bank and back in, only where it touches the water', (
 test('a swan following another one stays just behind it', () => {
   const leader = createSwan(150, 150, 0, createRandom(1));
   const swan = createSwan(60, 190, 4, createRandom(2));
-  const pond = { zones, swans: [leader, swan], ripples: [], droplets: [] };
+  const pond = { zones, swans: [leader, swan], ripples: [], splashes: [], droplets: [] };
   const spots = [{ x: 350, y: 150 }, { x: 350, y: 200 }, { x: 150, y: 200 }];
   for (let i = 0; i < 60 * 40; i++) {
     if (distance(leader, spots[0]) < 20 && spots.length > 1) spots.shift();
@@ -92,19 +92,21 @@ test('the same seed gives the same pond', () => {
   assert.notDeepEqual(one, other);
 });
 
-test('dunking throws droplets, and leaves rings once the swan is back up', () => {
+test('dunking throws up a splash, and leaves rings once the swan is back up', () => {
   const swan = createSwan(200, 150, 0, createRandom(1));
   Object.assign(swan, { state: 'dunk', left: 2, speed: 16 });
-  const pond = { zones, swans: [swan], ripples: [], droplets: [] };
-  let most = 0;
+  const pond = { zones, swans: [swan], ripples: [], splashes: [], droplets: [] };
+  let [splashed, most] = [0, 0];
   while (swan.state === 'dunk') {
-    assert.equal(pond.ripples.length, 0);
+    assert.ok(pond.ripples.every(({ radius }) => radius < 8), 'only dots from the droplets so far');
     updatePond(pond, SECONDS);
+    splashed = Math.max(splashed, pond.splashes.filter(({ kind }) => kind === 'splash').length);
     most = Math.max(most, pond.droplets.length);
   }
+  assert.equal(splashed, 1);
   assert.ok(most > 0);
-  assert.ok(pond.ripples.length >= 2);
+  assert.ok(pond.ripples.filter(({ radius }) => radius > 6).length >= 2);
   Object.assign(swan, { state: 'idle', left: 9 });
   for (let i = 0; i < 60 * 4; i++) updatePond(pond, SECONDS);
-  assert.deepEqual([pond.droplets, pond.ripples], [[], []]);
+  assert.deepEqual([pond.splashes, pond.droplets, pond.ripples], [[], [], []]);
 });

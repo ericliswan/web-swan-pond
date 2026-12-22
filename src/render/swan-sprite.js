@@ -1,3 +1,4 @@
+import { SPLASH_LASTS } from '../sim/pond.js';
 import { isPosing } from '../sim/swan.js';
 
 export const WATERLINE = 30;
@@ -16,6 +17,7 @@ const NIBBLE_SECONDS = 0.2;
 const DIP_SECONDS = 0.2;
 const KICK_SECONDS = 0.15;
 const TUCK_SECONDS = 0.4;
+const SPLASH_FRAMES = { splash: 5, kick: 3 };
 
 const POSES = {
   preen: ({ left }) => `preen-${pick(NIBBLES, left / NIBBLE_SECONDS)}`,
@@ -46,8 +48,13 @@ export function shadowOf({ x, y, heading }) {
   return { x: x + 2, y: y + 1, radius: SHADOWS[VIEWS[heading]] };
 }
 
-export function dropletSprite({ x, y, height }, rects) {
-  return { rect: rects.droplet, x, y: y - height, flip: false };
+export function splashSprite({ kind, x, y, age }, rects) {
+  const rect = rects[`${kind}-${Math.floor((age / SPLASH_LASTS) * SPLASH_FRAMES[kind])}`];
+  return { rect, x: x - rect.w / 2, y: y - WATERLINE, flip: false };
+}
+
+export function dropletSprite({ x, y, height, size }, rects) {
+  return { rect: rects[`droplet-${size}`], x: x - Math.floor(size / 2), y: y - height, flip: false };
 }
 
 function pose(swan) {

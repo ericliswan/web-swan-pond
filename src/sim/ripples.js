@@ -15,6 +15,10 @@ export function leaveRings(ripples, swan) {
   addRipple(ripples, swan, FIRST_RADIUS - RING_GAP);
 }
 
+export function leaveDot(ripples, droplet) {
+  addRipple(ripples, droplet, 1, 0.7);
+}
+
 export function growRipples(ripples, seconds) {
   for (const ripple of ripples) {
     ripple.radius += GROWTH * seconds;
@@ -23,6 +27,6 @@ export function growRipples(ripples, seconds) {
   return ripples.filter((ripple) => ripple.faded < 1);
 }
 
-function addRipple(ripples, { x, y }, radius) {
-  ripples.push({ x, y, radius, faded: 0 });
+function addRipple(ripples, { x, y }, radius, faded = 0) {
+  ripples.push({ x, y, radius, faded });
 }

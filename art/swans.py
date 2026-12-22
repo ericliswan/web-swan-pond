@@ -346,6 +346,52 @@ def dunk(kick=0):
     return o
 
 
+def jet(s, x, tip, height, width, colour):
+    side = 1 if tip > x else -1
+    path = bez((x, 31), (x + (tip - x) * 0.2, 30 - height * 1.3), (tip, 30 - height * 0.8))
+    s.tube([(a + side * 0.9, b + 0.6) for a, b in path], lambda t: width * (1 - 0.75 * t), "line1")
+    s.tube(path, lambda t: width * (1 - 0.8 * t), colour)
+
+
+def splash(i):
+    """Water thrown up around a swan, from the first burst to the last bits of foam."""
+    s = Spr(60, 32)
+    tall, out = ((0.5, 0), (0.95, 1), (1, 2.4), (0.55, 4.4), (0, 6))[i]
+    jets = ((12, 9, 15, 4.6), (14.6, 14, 8, 3.8), (9, 3, 7, 3.4))
+    for side in (-1, 1):
+        for n, (base, lean, height, width) in enumerate(jets if tall else ()):
+            height *= tall * (1 if side > 0 else 0.86)
+            x, tip = 30 + side * (base + out), 30 + side * (base + out + lean * tall)
+            jet(s, x, tip, height, width * (1 - 0.13 * i), "line2" if n == 1 else "s4")
+            if i > 0:
+                s.oval(tip + side * (1 + i), 30 - height * (0.8 - 0.1 * i), 1.5 - 0.2 * i, 1.4 - 0.2 * i, "s4")
+    wide = 14 + out
+    for a in range(20, 161, 4):
+        if i > 2 and a % (28 if i == 3 else 20) < 9:
+            continue
+        x, y = 30 + wide * math.cos(math.radians(a)), 28.4 + 2.6 * math.sin(math.radians(a))
+        s.oval(x, y + 0.5, 1.6, 0.9, "line1")
+        s.oval(x, y - 0.3, 1.5, 0.8 if i < 3 else 0.5, "s4" if i < 3 else "line2")
+    return s.done()
+
+
+def kick(i):
+    """A small spurt where a foot hits the water."""
+    s = Spr(24, 32)
+    tall = (0.6, 1, 0.5)[i]
+    for lean, height, width in ((-7, 7, 3), (6, 9, 3.2), (2, 12, 2.6)):
+        jet(s, 12 + lean * 0.2, 12 + lean * (0.7 + 0.3 * i), height * tall, width * (1 - 0.2 * i), "line2" if lean < 0 else "s4")
+    s.oval(12, 30.6, 5 + i, 0.8, "line2")
+    return s.done()
+
+
+def droplet(size):
+    o = np.full(((1, 2, 2)[size - 1], (1, 1, 2)[size - 1]), I["s4"], np.uint8)
+    if size > 1:
+        o[-1] = I["line2"]
+    return o
+
+
 def walk():
     s = Spr(42, 40)
     body(s, 29)
