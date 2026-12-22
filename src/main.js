@@ -8,7 +8,9 @@ import { createWaterPass } from './render/water-pass.js';
 
 const WATER_RATE = 10;
 const LAYERS = ['foam', 'far-bank', 'near-bank', 'front-grass'];
+const FORCED_TIMES = new Map([['day', 0], ['night', 1]]);
 
+const forcedTime = FORCED_TIMES.get(new URLSearchParams(location.search).get('time'));
 const canvas = document.getElementById('pond');
 const gl = createContext(canvas);
 const [palette, noise, ...layers] = await Promise.all([
@@ -32,7 +34,7 @@ function updateWater() {
 }
 
 function showPond() {
-  showScene(scene.texture, nightAmount(new Date()));
+  showScene(scene.texture, forcedTime ?? nightAmount(new Date()));
 }
 
 function frame(now) {
