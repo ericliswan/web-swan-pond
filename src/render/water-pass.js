@@ -13,26 +13,11 @@ const int W1 = 2;
 const int W2 = 3;
 const int W3 = 4;
 const int W4 = 5;
-const int LINE1 = 6;
-const int LINE2 = 7;
-
-const int UNDER = -1;
-const int FAINT = 1;
 
 // which 128px tile of noise.png to read, same order as art/export.py
 const int BASE = 0;
-const int PATCHES = 3;
-const int GLINT_X = 5;
-const int GLINT_Y = 6;
-const int CHANCE = 7;
-const int SIZE = 8;
-const int START = 9;
 const int BEND = 9;
-const int WOBBLE = 9;
-const int SPEED = 10;
 const int EDGE = 10;
-
-const vec2 GLINT_CELLS = vec2(1.3, 2.9);
 
 // water tone for each bank colour, palette numbers 8 to 22
 const int REFLECTED[15] = int[](
@@ -69,43 +54,10 @@ int openWater(float tone) {
   return W2;
 }
 
-vec2 pixelAt(vec2 pond) {
-  float depth = exp(pond.y / 7.6);
-  return vec2(pond.x * depth * 46.0 + ${WIDTH / 2}.0, depth * 200.0 - 70.0);
-}
-
-// flat dashes of light that grow, split in the middle and go, 1 at a time in each cell
-// 0 for none, FAINT, LINE1, LINE2, or UNDER for the dark edge below a dash
-int glint(vec2 pixel) {
-  int found = 0;
-  ivec2 home = ivec2(floor(pondAt(pixel) * GLINT_CELLS));
-  for (int y = -1; y <= 1; y++) {
-    for (int x = -1; x <= 1; x++) {
-      ivec2 c = home + ivec2(x, y);
-      float life = time / mix(2.5, 4.5, cell(c, SPEED)) + cell(c, START);
-      float age = fract(life);
-      ivec2 seed = c + int(life) * ivec2(37, 17);
-      vec2 pond = (vec2(c) + vec2(cell(seed, GLINT_X), cell(seed, GLINT_Y))) / GLINT_CELLS;
-      float patches = smoothstep(0.45, 0.62, layeredNoise(pond * vec2(0.5, 0.8) + floor(life) * 0.06, PATCHES, 2));
-      float chance = cell(seed, CHANCE);
-      if (chance > 0.25 + 0.5 * patches) continue;
-
-      vec2 away = pixel - floor(pixelAt(pond));
-      float reach = mix(3.0, 15.0, pow(cell(seed, SIZE), 2.0)) * depthAt(pixel) * smoothstep(0.0, 0.3, age);
-      float along = abs(away.x) / reach;
-      float gap = smoothstep(0.5, 1.0, age);
-      // stop before the ends shrink to single pixels
-      if (along > 1.0 || along < gap || reach * (1.0 - gap) < 2.0) continue;
-
-      float bend = reach < 6.0 || along < 0.6 ? 0.0 : cell(seed, BEND) < 0.5 ? 1.0 : -1.0;
-      if (away.y == bend) {
-        found = max(found, chance > 0.6 * patches ? FAINT : along < 0.5 ? LINE2 : LINE1);
-      } else if (away.y == bend + 1.0 && found == 0) {
-        found = UNDER;
-      }
-    }
-  }
-  return found;
+// every wave in the pond comes from this, 1 whole number for each crest
+float waves(vec2 pixel) {
+  vec2 pond = pondAt(pixel);
+  return pond.y * 1.3 - pond.x * 0.12 - time * 0.22 + 1.6 * smoothNoise(pond * vec2(0.45, 0.6) + vec2(time * 0.03, 0.0), BEND);
 }
 
 float shoreAt(float x) {
@@ -116,7 +68,7 @@ float shoreAt(float x) {
 int reflection(vec2 pixel) {
   float below = pixel.y - shoreAt(pixel.x);
   if (below > 46.0) return -1;
-  float sway = sin(pixel.y * 1.1 + time * 1.3 + 4.0 * smoothNoise(vec2(pixel.y / 3.0, time * 0.3), WOBBLE));
+  float sway = sin(6.2832 * waves(pixel) * 2.0);
   float x = clamp(pixel.x + round(sway * clamp(below / 10.0, 0.0, 2.0)), 0.0, ${WIDTH - 1}.0);
   float shore = shoreAt(x);
   below = pixel.y - shore;
@@ -131,15 +83,11 @@ int reflection(vec2 pixel) {
 
 void main() {
   vec2 pixel = floor(gl_FragCoord.xy);
-  float base = layeredNoise(pondAt(pixel) * vec2(0.75, 2.0), BASE, 3);
+  float swell = 0.035 * sin(6.2832 * waves(pixel));
+  float base = layeredNoise(pondAt(pixel) * vec2(0.75, 2.0) + vec2(time * 0.04, 0.0), BASE, 3) + swell;
   int tone = openWater(base + (pixel.y - 120.0) / 900.0 - 0.14 * (1.0 - smoothstep(60.0, 130.0, pixel.y)));
   int mirrored = reflection(pixel);
   if (mirrored >= 0) tone = mirrored;
-
-  int light = glint(pixel);
-  if (light == UNDER) tone = max(tone - 1, ABYSS);
-  if (light == FAINT) tone = min(tone + 1, W4);
-  if (light >= LINE1) tone = mirrored >= 0 ? tone + 2 : light;
   index = vec4(float(tone) / 255.0);
 }`);
 
