@@ -49,7 +49,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 
 ## 5. Day and night
 
-- [ ] Pick day or night from the visitor's clock
+- [x] Pick day or night from the visitor's clock
 - [ ] Test the clock around 6:00, 18:00 and midnight
 - [ ] Blend between palettes in 16 steps
 - [ ] Add ?time=day and ?time=night

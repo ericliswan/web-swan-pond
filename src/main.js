@@ -1,3 +1,4 @@
+import { isNight } from './clock.js';
 import { createContext, loadTexture } from './render/gl.js';
 import { createIndexBuffer } from './render/index-buffer.js';
 import { createLayerPass } from './render/layer-pass.js';
@@ -30,14 +31,18 @@ function updateWater() {
   waterUpdates += 1;
 }
 
+function showPond() {
+  showScene(scene.texture, isNight(new Date()));
+}
+
 function frame(now) {
   requestAnimationFrame(frame);
   if (now < nextUpdate) return;
   nextUpdate = Math.max(nextUpdate + 1000 / WATER_RATE, now);
   updateWater();
-  showScene(scene.texture);
+  showPond();
 }
 
 updateWater();
-onResize(canvas, () => showScene(scene.texture));
+onResize(canvas, showPond);
 requestAnimationFrame(frame);
