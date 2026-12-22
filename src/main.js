@@ -20,6 +20,7 @@ import { createFireflies, moveFireflies } from './sim/fireflies.js';
 import { addSwan, addSwanAnywhere, createPond, updatePond } from './sim/pond.js';
 import { createRandom } from './sim/random.js';
 import { fits } from './sim/zones.js';
+import { showStill } from './still.js';
 
 const WATER_RATE = 10;
 const CALM_WATER_RATE = 2;
@@ -31,6 +32,10 @@ const forcedTime = FORCED_TIMES.get(new URLSearchParams(location.search).get('ti
 const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const canvas = document.getElementById('pond');
 const gl = createContext(canvas);
+if (!gl) {
+  showStill(canvas, nightNow);
+  throw new Error('This browser has no WebGL2, so the pond is a still picture.');
+}
 const [palette, noise, sheet, { rects, placed }, ...scenes] = await Promise.all([
   loadTexture(gl, 'palette', gl.RGB8, gl.RGB),
   loadTexture(gl, 'noise', gl.R8, gl.RED),

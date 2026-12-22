@@ -406,10 +406,10 @@ def layers(s, rnd):
     return {"foam": foam, "far-bank": far, "near-bank": near, "front-grass": front_grass(s, rnd)}, swaying
 
 
-def build(s):
+def build(s, lines=True):
     rnd = random.Random(4)
     parts, swaying = layers(s, rnd)
-    a = water(s)
+    a = water(s, lines=lines)
     over(a, parts["foam"])
     over(a, parts["far-bank"])
     for frames in swaying:

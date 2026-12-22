@@ -10,6 +10,7 @@ void main() {
 
 export function createContext(canvas) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false });
+  if (!gl) return null;
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   return gl;
@@ -25,10 +26,15 @@ export function createTexture(gl) {
   return texture;
 }
 
-export async function loadTexture(gl, name, internalFormat, format) {
+export async function loadImage(name) {
   const image = new Image();
   image.src = new URL(`../../assets/${name}.png`, import.meta.url);
   await image.decode();
+  return image;
+}
+
+export async function loadTexture(gl, name, internalFormat, format) {
+  const image = await loadImage(name);
   const texture = createTexture(gl);
   gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, format, gl.UNSIGNED_BYTE, image);
   return texture;

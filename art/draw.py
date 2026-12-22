@@ -124,7 +124,7 @@ def shoreline(width):
     ).astype(int)
 
 
-def water(scene, t=0):
+def water(scene, t=0, lines=True):
     W, H, shore = scene.w, scene.h, scene.shore
     X, Y = np.meshgrid(np.arange(W), np.arange(H))
     xs = np.arange(W)
@@ -157,6 +157,8 @@ def water(scene, t=0):
     img[refl] = np.where(base[refl] > 0.5, I["w1"], I["deep"])
     deep = d < spike[xx] * 0.42 * (0.7 + 0.6 * fbm(X / 9.0, Y / 2.0, 22, 2))
     img[deep] = np.where(base[deep] > 0.56, I["deep"], I["abyss"])
+    if not lines:
+        return img
     # light lines: warped cell edges that thicken, thin and break
     wu = u * 1.05 + (fbm(u * 1.1, v * 1.1, 31, 2) - 0.5) * 1.5 + t * 0.05
     wv = v * 1.25 + (fbm(u * 1.1 + 9, v * 1.1, 33, 2) - 0.5) * 1.5

@@ -1,7 +1,7 @@
+import { loadImage } from './gl.js';
+
 export async function loadZones(shape) {
-  const image = new Image();
-  image.src = new URL(`../../assets/${shape}/zones.png`, import.meta.url);
-  await image.decode();
+  const image = await loadImage(`${shape}/zones`);
   const { width, height } = image;
   const context = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d');
   context.drawImage(image, 0, 0);
