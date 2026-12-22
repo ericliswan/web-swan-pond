@@ -1,1 +1,17 @@
-# web-swan-pond
+# Swan pond
+
+A full-screen pixel-art pond. Click anywhere to add a swan. It's bright during your day and moody at night.
+
+![The pond by day, with swans, lily pads and mossy rocks](docs/target-day.png)
+
+This picture is the look being built towards. The site is still in progress, and [ROADMAP.md](ROADMAP.md) shows how far along it is.
+
+## Run it
+
+You need Python 3 and a browser with WebGL2.
+
+```
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>. There is nothing to install or build.
