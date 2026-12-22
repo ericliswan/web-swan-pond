@@ -2,7 +2,7 @@
 
 An animated pixel-art pond that fades into the page around it. Click it and a swan appears, then wanders around and does its own thing. The pond is bright teal during the visitor's day and dark and moody at night.
 
-The approved look is in `docs/target-day.png` and `docs/target-night.png`. When the site and those pictures disagree, the pictures win, except for the water and the edges of the pond. Both changed after they were approved, so follow the Rendering section below instead.
+The approved look is in `docs/target-day.png` and `docs/target-night.png`. When the site and those pictures disagree, the pictures win, except for the water, the edges of the pond and how bright the swans are at night. All three changed after they were approved. Follow the Rendering section below for the water and edges, and the palette in `art/draw.py` for the swans.
 
 ## What a visitor sees
 
