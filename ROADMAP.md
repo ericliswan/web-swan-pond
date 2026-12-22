@@ -8,7 +8,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 
 - [x] Add spec, roadmap and approved stills
 - [x] Add README with a screenshot and how to run it
-- [ ] Add index.html with a full-window canvas
+- [x] Add index.html with a full-window canvas
 - [ ] Add a first test and run tests on every push
 - [ ] Deploy to GitHub Pages from main
 
