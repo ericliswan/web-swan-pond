@@ -28,5 +28,6 @@ export function footing(zones, x, y) {
 }
 
 export function stands(zones, x, y) {
-  return wades(zones, x, y) && footing(zones, x, y) === 1;
+  // most spots arent bank at all, so look once before checking every foot
+  return zoneAt(zones, x, y) === BANK && wades(zones, x, y) && footing(zones, x, y) === 1;
 }

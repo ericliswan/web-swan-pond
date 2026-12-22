@@ -13,7 +13,10 @@ const SPOT_TRIES = 1000;
 const AWAY_FROM_BANK = 0.015;
 
 export function distance(from, to) {
-  return Math.hypot(to.x - from.x, (to.y - from.y) * 2);
+  const x = to.x - from.x;
+  const y = (to.y - from.y) * 2;
+  // Math.hypot is a lot slower, it showed once the pond was full
+  return Math.sqrt(x * x + y * y);
 }
 
 export function angleTo(from, to) {
