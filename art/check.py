@@ -7,6 +7,8 @@ from export import *
 MISPLACED_FOAM = 14
 # the dunking swan was redrawn after the stills were approved, so skip the old one
 REDRAWN = np.s_[182:226, 290:342]
+# the tall grass and the pads after these came later too
+APPROVED_PADS = 26
 NOISE_LIMIT = 0.01
 
 
@@ -18,7 +20,7 @@ def place(a, petals):
     sheet = load("sprites")
     info = json.loads((ASSETS / "sprites.json").read_text())
     for p in info["placed"]:
-        if (p["sprite"] == "petal") == petals:
+        if (p["sprite"] == "petal") == petals and p.get("pad", 0) < APPROVED_PADS:
             r = info["sprites"][p["sprite"]]
             sp = sheet[r["y"] : r["y"] + r["h"], r["x"] : r["x"] + r["w"]]
             over(a, sp[:, ::-1] if p["flip"] else sp, p["x"], p["y"])
@@ -62,6 +64,7 @@ if __name__ == "__main__":
         rebuilt = colours[scene].repeat(4, 0).repeat(4, 1)
         differs = (rebuilt != still).any(axis=2)[::4, ::4]
         differs[REDRAWN] = False
+        differs[tall_grass() != 255] = False
         # the swans got darker at night after the stills were approved, the day one still checks their shape
         if name == "night":
             differs[(scene >= I["s0"]) & (scene <= I["oh"])] = False

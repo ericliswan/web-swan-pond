@@ -9,8 +9,8 @@ out vec4 index;
 
 void main() {
   ivec2 pixel = ivec2(gl_FragCoord.xy);
-  float height = float(${HEIGHT} - pixel.y) / 45.0;
-  int lean = int(round(3.0 * height * height * windAt(float(pixel.x), time)));
+  float height = float(${HEIGHT} - pixel.y) / 90.0;
+  int lean = int(round(5.0 * height * height * windAt(float(pixel.x), time)));
   index = texelFetch(grass, ivec2(clamp(pixel.x - lean, 0, ${WIDTH - 1}), pixel.y), 0);
   if (index.r == 1.0) discard;
 }`);

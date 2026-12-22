@@ -225,6 +225,28 @@ def front_grass(rnd):
     return np.array(im)
 
 
+def tall_grass():
+    rnd = random.Random(13)
+    im = Image.new("L", (W, H), 255)
+    d = ImageDraw.Draw(im)
+    for lay, (c, h, n) in enumerate((("f1", None, 110), ("f2", "f3", 90), ("f3", "f4", 80), ("f4", "f5", 34))):
+        for _ in range(n):
+            x = W * rnd.betavariate(0.45, 0.45)
+            corner = math.exp(-((min(x, W - x) / 34) ** 2))
+            blade(
+                d,
+                x,
+                H + 4,
+                -math.pi / 2 + rnd.uniform(-0.4, 0.4),
+                rnd.uniform(0.6, 1) * (54 + 66 * corner - lay * 7),
+                rnd.uniform(3, 5),
+                c,
+                h if rnd.random() < 0.6 else None,
+                0.16,
+            )
+    return np.array(im)
+
+
 PADS = (
     (96, 120, 9, 0.6, 0),
     (113, 113, 6, 2, 1),
@@ -252,8 +274,18 @@ PADS = (
     (255, 232, 8, 0.8, 0),
     (271, 239, 5, 2.6, 1),
     (243, 240, 4, 4, 2),
+    (141, 221, 13, 2.8, 0),
+    (164, 229, 8, 0.9, 1),
+    (121, 230, 6, 4.4, 0),
+    (176, 221, 4, 1.8, 2),
+    (338, 229, 15, 0.6, 0),
+    (383, 228, 7, 3.2, 1),
+    (314, 236, 6, 2, 2),
+    (359, 221, 5, 5.2, 0),
+    (203, 234, 9, 3.9, 0),
+    (219, 228, 4, 0.7, 1),
 )
-LOTUSES = ((42, 172, 0, 9), (441, 166, 1, 17), (366, 102, 0, 5))
+LOTUSES = ((42, 172, 0, 9), (441, 166, 1, 17), (366, 102, 0, 5), (330, 216, 0, 30))
 LOTUS_KEY = {"1": "k1", "2": "k2", "3": "k3", "y": "ye"}
 PETAL = np.array([[I["k3"], I["k2"]]], np.uint8)
 
@@ -319,7 +351,12 @@ def build():
     put(im, walk(), 408, 240, wl=36, refl=False)
     a = np.array(im)
     over(a, parts["front-grass"])
-    return a, parts, swaying, petals(rnd, a)
+    petal_spots = petals(rnd, a)
+    grass = tall_grass()
+    over(grass, parts["front-grass"])
+    parts["front-grass"] = grass
+    over(a, grass)
+    return a, parts, swaying, petal_spots
 
 
 if __name__ == "__main__":

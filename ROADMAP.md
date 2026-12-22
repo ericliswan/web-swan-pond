@@ -104,7 +104,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 - [x] Make lilies bob and get nudged by swans
 - [x] Drift petals across the water
 - [x] Sway the grass, ferns and cattails
-- [ ] Fill out the bottom of the scene with taller grass and more lilies
+- [x] Fill out the bottom of the scene with taller grass and more lilies
 - [ ] Add fireflies at night
 
 **Done when:** something small is always moving somewhere.

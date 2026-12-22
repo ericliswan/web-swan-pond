@@ -33,8 +33,9 @@ void main() {
   vec2 spot = floor((pixel + vec2(crop)) / float(scale));
   int index = int(texelFetch(scene, ivec2(spot), 0).r * 255.0 + 0.5);
 
-  // 19 to 25 are leaves and bulrushes, they stick out past the edge
-  float poke = spot.y > 100.0 || index < 19 || index > 25 ? 0.0 : index == 19 ? 5.0 : 13.0;
+  // 18 to 25 are leaves and bulrushes, they stick out past the edge (less for the dark ones at the back)
+  bool leaf = index >= 18 && index <= 25;
+  float poke = !leaf || (index == 18 && spot.y < 100.0) ? 0.0 : spot.y > 100.0 ? 9.0 : index == 19 ? 5.0 : 13.0;
   float inside = distanceInside(spot);
   float pond = smoothstep(12.0, 24.0, inside + wobble(spot) + poke) * clamp(inside / 3.0, 0.0, 1.0);
   colour = mix(paint(textureSize(palette, 0).x - 1), paint(index), pond);
