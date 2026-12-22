@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+from PIL import ImageFilter
+
 from scene import *
 
 ASSETS = Path(__file__).parent.parent / "assets"
@@ -48,6 +50,20 @@ def sprites(petal_spots):
     (ASSETS / "sprites.json").write_text(json.dumps({"sprites": rects, "placed": placed}))
 
 
+def zones(far, near):
+    water, bank, blocked = 0, 1, 2
+    land = near != 255
+    moss = (near >= I["m0"]) & (near <= I["m3"])
+
+    def blur(mask):
+        return np.array(Image.fromarray(np.uint8(mask) * 255).filter(ImageFilter.BoxBlur(3)))
+
+    z = np.full((H, W), water, np.uint8)
+    z[land | (far != 255)] = blocked
+    z[land & (blur(moss) > blur(land & ~moss))] = bank
+    return z
+
+
 if __name__ == "__main__":
     ASSETS.mkdir(exist_ok=True)
     _, parts, petal_spots = build()
@@ -55,3 +71,4 @@ if __name__ == "__main__":
         save(name, a)
     save("palette", np.stack([pal(0), pal(1)]))
     sprites(petal_spots)
+    save("zones", zones(parts["far-bank"], parts["near-bank"]))

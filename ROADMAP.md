@@ -20,7 +20,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 - [x] Export layers as palette-number images
 - [x] Export the day and night palettes as one small image
 - [x] Export lily pads, lotuses and petals as sprites
-- [ ] Export the zone map for water, bank and rock
+- [x] Export the zone map for water, bank and rock
 - [ ] Export the water noise tables
 - [ ] Check that the exported layers rebuild the approved still
 
