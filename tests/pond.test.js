@@ -24,7 +24,7 @@ test('5 swans left alone for 10 minutes never overlap, hit a rock or get stuck',
         assert.ok(fits(zones, swan.x, swan.y) || wades(zones, swan.x, swan.y), `off the pond: ${where}`);
         for (const other of pond.swans.slice(n + 1)) assert.ok(distance(swan, other) > 35.9, `overlapping: ${where}`);
         if (distance(swan, last[n]) > 20) Object.assign(last[n], { x: swan.x, y: swan.y, trying: 0 });
-        if (['glide', 'paddle'].includes(swan.state)) last[n].trying += SECONDS;
+        if (['glide', 'paddle', 'follow'].includes(swan.state)) last[n].trying += SECONDS;
         assert.ok(last[n].trying < 20, `stuck: ${where}`);
         last[n].walking = swan.state === 'waddle' ? last[n].walking + SECONDS : 0;
         assert.ok(last[n].walking < 20, `still walking: ${where}`);
@@ -64,6 +64,22 @@ test('swans get out on the bank and back in, only where it touches the water', (
     }
   }
   assert.ok(out > 6 && back > 6, `${out} out, ${back} back in`);
+});
+
+test('a swan following another one stays just behind it', () => {
+  const leader = createSwan(150, 150, 0, createRandom(1));
+  const swan = createSwan(60, 190, 4, createRandom(2));
+  const pond = { zones, swans: [leader, swan], ripples: [], droplets: [] };
+  const spots = [{ x: 350, y: 150 }, { x: 350, y: 200 }, { x: 150, y: 200 }];
+  for (let i = 0; i < 60 * 40; i++) {
+    if (distance(leader, spots[0]) < 20 && spots.length > 1) spots.shift();
+    Object.assign(leader, { state: 'paddle', left: 5, target: spots[0] });
+    Object.assign(swan, { state: 'follow', left: 5, leader });
+    updatePond(pond, SECONDS);
+    const gap = distance(swan, leader);
+    if (i > 60 * 20) assert.ok(gap > 36 && gap < 60, `${gap} behind after ${i * SECONDS} s`);
+  }
+  assert.equal(spots.length, 1);
 });
 
 test('the same seed gives the same pond', () => {
