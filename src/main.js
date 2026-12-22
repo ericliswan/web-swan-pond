@@ -1,4 +1,4 @@
-import { isNight } from './clock.js';
+import { nightAmount } from './clock.js';
 import { createContext, loadTexture } from './render/gl.js';
 import { createIndexBuffer } from './render/index-buffer.js';
 import { createLayerPass } from './render/layer-pass.js';
@@ -32,7 +32,7 @@ function updateWater() {
 }
 
 function showPond() {
-  showScene(scene.texture, isNight(new Date()));
+  showScene(scene.texture, nightAmount(new Date()));
 }
 
 function frame(now) {
