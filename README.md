@@ -55,3 +55,7 @@ To run the tests, use Node 22.7 or newer:
 ```
 node --test
 ```
+
+## License
+
+[MIT](LICENSE). You can use, change and share the code and the art, as long as you credit me by keeping the copyright notice with it. A link back to this repo is welcome too.

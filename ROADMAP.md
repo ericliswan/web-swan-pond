@@ -124,7 +124,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 - [x] Add a page title, icon and link preview image
 - [x] Record a short loop for the README
 - [x] Write how it works: palette numbers, water and swan states
-- [ ] Add a license
+- [x] Add a license
 - [ ] Tag v1.0.0
 
 ## Ideas for later
