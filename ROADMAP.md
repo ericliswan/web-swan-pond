@@ -43,7 +43,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 - [x] Animate the light lines at 10 updates a second
 - [x] Soften the light lines so they stop looking like branches
 - [x] Add wobbling tree reflections
-- [ ] Add the foam line along the shore
+- [x] Add the foam line along the shore
 
 **Done when:** you could happily watch the empty pond for a minute.
 

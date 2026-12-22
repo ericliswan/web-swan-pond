@@ -6,7 +6,7 @@ import { onResize } from './render/resize.js';
 import { createWaterPass } from './render/water-pass.js';
 
 const WATER_RATE = 10;
-const LAYERS = ['far-bank', 'near-bank', 'front-grass'];
+const LAYERS = ['foam', 'far-bank', 'near-bank', 'front-grass'];
 
 const canvas = document.getElementById('pond');
 const gl = createContext(canvas);
