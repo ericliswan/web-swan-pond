@@ -73,7 +73,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 
 ## 7. Swan behaviour
 
-- [ ] Add the seeded random generator
+- [x] Add the seeded random generator
 - [ ] Add the state machine with glide, paddle and idle
 - [ ] Keep swans inside their zones, with tests
 - [ ] Steer around rocks and other swans
