@@ -22,11 +22,13 @@ import { createRandom } from './sim/random.js';
 import { fits } from './sim/zones.js';
 
 const WATER_RATE = 10;
+const CALM_WATER_RATE = 2;
 const LONGEST_STEP = 0.1;
 const SWANS = 2;
 const FORCED_TIMES = new Map([['day', 0], ['night', 1]]);
 
 const forcedTime = FORCED_TIMES.get(new URLSearchParams(location.search).get('time'));
+const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const canvas = document.getElementById('pond');
 const gl = createContext(canvas);
 const [palette, noise, sheet, { rects, placed }, ...scenes] = await Promise.all([
@@ -49,6 +51,7 @@ let scene;
 let pond;
 let fireflies;
 let waterUpdates = 0;
+let windTime = 0;
 let nextUpdate = 0;
 let lastFrame;
 
@@ -70,9 +73,10 @@ function show(shape) {
 function updateWater() {
   const { water, bank, farBank } = scene;
   const time = waterUpdates / WATER_RATE;
+  if (!lessMotion.matches) windTime = time;
   bank.bind();
   drawLayer(farBank);
-  drawSprites(placed[scene.shape].filter(({ plant }) => plant).map((spot) => plantSprite(spot, rects, time)));
+  drawSprites(placed[scene.shape].filter(({ plant }) => plant).map((spot) => plantSprite(spot, rects, windTime)));
   water.bind();
   drawWater(time, bank.texture);
   waterUpdates += 1;
@@ -95,15 +99,16 @@ function drawPond() {
   [foam, bank.texture].forEach(drawLayer);
   const splashes = pond.splashes.map((splash) => splashSprite(splash, rects));
   const droplets = pond.droplets.map((droplet) => dropletSprite(droplet, rects));
+  const lilies = lessMotion.matches ? pond.lilies.map((lily) => ({ ...lily, bob: 0 })) : pond.lilies;
   const plants = [
-    ...placed[scene.shape].filter(({ pad }) => pad !== undefined).map((plant) => lilySprite(plant, pond.lilies[plant.pad])),
+    ...placed[scene.shape].filter(({ pad }) => pad !== undefined).map((plant) => lilySprite(plant, lilies[plant.pad])),
     ...pond.petals.map((petal) => petalSprite(petal, rects)),
   ];
   drawSprites([...plants, ...swans.filter(isAfloat), ...splashes, ...droplets].sort((a, b) => a.depth - b.depth));
   drawLayer(nearBank);
   drawShadows(byDepth.filter((swan, i) => !isAfloat(swan, i)).map(shadowOf), nearBank);
   drawSprites(ashore);
-  drawGrass(frontGrass, waterUpdates / WATER_RATE);
+  drawGrass(frontGrass, windTime);
   const night = nightNow();
   const out = fireflies.slice(0, Math.round(fireflies.length * night));
   drawSprites(out.filter(({ glow }) => glow > 0).map((firefly) => fireflySprite(firefly, rects)));
@@ -113,7 +118,7 @@ function drawPond() {
 function frame(now) {
   requestAnimationFrame(frame);
   if (now >= nextUpdate) {
-    nextUpdate = Math.max(nextUpdate + 1000 / WATER_RATE, now);
+    nextUpdate = Math.max(nextUpdate + 1000 / (lessMotion.matches ? CALM_WATER_RATE : WATER_RATE), now);
     updateWater();
   }
   const seconds = Math.min((now - (lastFrame ?? now)) / 1000, LONGEST_STEP);

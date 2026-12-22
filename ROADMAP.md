@@ -112,8 +112,8 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 ## 10. Phones and speed
 
 - [x] Add a portrait scene for phones
-- [ ] Pause when the tab is hidden
-- [ ] Respect reduced motion
+- [x] Pause when the tab is hidden
+- [x] Respect reduced motion
 - [ ] Fall back to a still picture without WebGL2
 - [ ] Hit 60 frames a second with 40 swans on a phone
 
