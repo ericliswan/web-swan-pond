@@ -6,9 +6,9 @@ The approved look is in `docs/target-day.png` and `docs/target-night.png`. When 
 
 ## What a visitor sees
 
-1. The pond sits in the middle of a plain page and fades into it at the edges. The page is cream by day and near black at night. Two swans are already swimming.
+1. The pond sits in the middle of a plain page and fades into it at the edges. The page is cream by day and misty grey at night. Two swans are already swimming.
 2. A small line of text says "click the pond". It fades after the first click and stays gone on later visits.
-3. Clicking water drops a swan in with a splash. Clicking the bank makes one appear on land. Clicking a rock or thick plants does nothing.
+3. Clicking water drops a swan in with a splash. Clicking the bank makes one appear on land. Clicking a rock or thick plants does nothing. Swans honk, splash, dip and flap, with sounds made in the browser instead of loaded from files.
 4. Swans live on their own from there. At 40 swans, the oldest flies away to make room.
 5. About 1 swan in 20 is black.
 
@@ -26,7 +26,9 @@ There are no accounts, no messages and no saved swans. Every visitor gets their 
 index.html
 src/
   main.js          start-up and the frame loop
+  page.js          the page colour, and the time of day the site is showing
   clock.js         day or night, and the blend between them
+  sound.js         honk, splash, dip and wingbeats
   render/          WebGL: index buffer, water, sprites, palette pass
   sim/             pond state: swans, zones, lilies, ripples
 assets/            images exported from art/
@@ -73,7 +75,7 @@ The soft patches of colour come from `water()` in `art/draw.py`, ported to the s
 - Day is 6:00 to 18:00 on the visitor's own clock. Both times are constants in `src/clock.js`.
 - No location permission, no network request.
 - The change takes 60 seconds at each end if the page is open. Blend the two palettes in 16 steps so it still feels like pixel art.
-- Check the clock every 30 seconds, and again when the tab becomes visible.
+- Read the clock every frame, so it's always right when the tab comes back.
 - `?time=day` and `?time=night` force a palette, for testing and for sharing screenshots.
 
 ## Zones
@@ -121,4 +123,4 @@ Each swan has a position, a heading (8 directions, drawn as 5 and mirrored), a s
 
 ## Not in version 1
 
-Sound, saved ponds, shared ponds, naming swans, feeding, seasons, weather, cygnets.
+Saved ponds, shared ponds, naming swans, feeding, seasons, weather, cygnets.
