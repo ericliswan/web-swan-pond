@@ -67,8 +67,16 @@ def pal(k):
 # ---------- noise ----------
 
 
+def noise_table(seed):
+    return np.random.RandomState(seed).rand(256, 256)
+
+
+def cell_points(seed):
+    return np.random.RandomState(seed).rand(64, 64, 2)
+
+
 def vnoise(x, y, seed):
-    r = np.random.RandomState(seed).rand(256, 256)
+    r = noise_table(seed)
     xi = np.floor(x).astype(int)
     yi = np.floor(y).astype(int)
     fx = x - xi
@@ -94,8 +102,7 @@ def fbm(x, y, s, o=3):
 
 
 def worley(x, y, s):
-    rs = np.random.RandomState(s)
-    g = rs.rand(64, 64, 2)
+    g = cell_points(s)
     xi = np.floor(x).astype(int)
     yi = np.floor(y).astype(int)
     d1 = np.full(x.shape, 9.0)

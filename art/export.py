@@ -8,6 +8,9 @@ from PIL import ImageFilter
 from scene import *
 
 ASSETS = Path(__file__).parent.parent / "assets"
+CENTRED_NOISE = (3, 4, 5, 31, 32, 33, 34, 41, 42)
+SCREEN_NOISE = (9, 21, 22, 23)
+CELL_SEED = 7
 
 
 def save(name, a):
@@ -64,6 +67,20 @@ def zones(far, near):
     return z
 
 
+def noise_tile(seed, start):
+    i = np.arange(start, start + 128)
+    tile = np.empty((128, 128))
+    tile[np.ix_(i % 128, i % 128)] = noise_table(seed)[np.ix_(i % 256, i % 256)]
+    return tile
+
+
+def noise():
+    tiles = [noise_tile(s, -64) for s in CENTRED_NOISE] + [noise_tile(s, 0) for s in SCREEN_NOISE]
+    points = cell_points(CELL_SEED)
+    strip = np.vstack(tiles + [np.hstack([points[..., 0], points[..., 1]])])
+    return np.round(strip * 255).astype(np.uint8)
+
+
 if __name__ == "__main__":
     ASSETS.mkdir(exist_ok=True)
     _, parts, petal_spots = build()
@@ -72,3 +89,4 @@ if __name__ == "__main__":
     save("palette", np.stack([pal(0), pal(1)]))
     sprites(petal_spots)
     save("zones", zones(parts["far-bank"], parts["near-bank"]))
+    save("noise", noise())
