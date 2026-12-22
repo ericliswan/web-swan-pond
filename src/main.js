@@ -1,26 +1,28 @@
 import { nightAmount } from './clock.js';
-import { createContext, loadTexture } from './render/gl.js';
+import { createContext, loadSprites, loadTexture } from './render/gl.js';
 import { createIndexBuffer } from './render/index-buffer.js';
 import { createLayerPass } from './render/layer-pass.js';
 import { createPalettePass } from './render/palette-pass.js';
 import { onResize } from './render/resize.js';
+import { createSpritePass } from './render/sprite-pass.js';
 import { createWaterPass } from './render/water-pass.js';
 
 const WATER_RATE = 10;
-const LAYERS = ['foam', 'far-bank', 'near-bank', 'front-grass'];
 const FORCED_TIMES = new Map([['day', 0], ['night', 1]]);
 
 const forcedTime = FORCED_TIMES.get(new URLSearchParams(location.search).get('time'));
 const canvas = document.getElementById('pond');
 const gl = createContext(canvas);
-const [palette, noise, ...layers] = await Promise.all([
+const [palette, noise, sheet, foam, farBank, nearBank, frontGrass, { placed }] = await Promise.all([
   loadTexture(gl, 'palette', gl.RGB8, gl.RGB),
   loadTexture(gl, 'noise', gl.R8, gl.RED),
-  ...LAYERS.map((name) => loadTexture(gl, name, gl.R8, gl.RED)),
+  ...['sprites', 'foam', 'far-bank', 'near-bank', 'front-grass'].map((name) => loadTexture(gl, name, gl.R8, gl.RED)),
+  loadSprites(),
 ]);
 const scene = createIndexBuffer(gl);
-const drawWater = createWaterPass(gl, noise, layers[LAYERS.indexOf('far-bank')]);
+const drawWater = createWaterPass(gl, noise, farBank);
 const drawLayer = createLayerPass(gl);
+const drawSprites = createSpritePass(gl, sheet);
 const showScene = createPalettePass(gl, palette);
 
 let waterUpdates = 0;
@@ -29,7 +31,9 @@ let nextUpdate = 0;
 function updateWater() {
   scene.bind();
   drawWater(waterUpdates / WATER_RATE);
-  layers.forEach(drawLayer);
+  [foam, farBank].forEach(drawLayer);
+  drawSprites(placed);
+  [nearBank, frontGrass].forEach(drawLayer);
   waterUpdates += 1;
 }
 

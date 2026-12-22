@@ -37,6 +37,12 @@ export async function loadTexture(gl, name, internalFormat, format) {
   return texture;
 }
 
+export async function loadSprites() {
+  const response = await fetch(new URL('../../assets/sprites.json', import.meta.url));
+  const { sprites, placed } = await response.json();
+  return { rects: sprites, placed: placed.map(({ sprite, ...spot }) => ({ rect: sprites[sprite], ...spot })) };
+}
+
 export function createProgram(gl, fragment) {
   const program = gl.createProgram();
   const shaders = [[gl.VERTEX_SHADER, FULL_SCREEN], [gl.FRAGMENT_SHADER, fragment]].map(([type, source]) => {
