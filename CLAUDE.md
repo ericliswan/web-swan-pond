@@ -17,6 +17,7 @@ pip install -r art/requirements.txt
 python3 art/scene.py             # redraw the stills into art/out/
 python3 art/swans.py             # redraw the swan sheet into art/out/
 python3 art/export.py            # regenerate everything in assets/
+python3 art/check.py             # check that assets/ still rebuilds the approved stills
 ```
 
 ## How to work
@@ -47,5 +48,6 @@ Ask before pushing, changing the spec, or adding a dependency.
 - `swans.py`: one function per pose, drawn at 8x and reduced to pixels.
 - `scene.py`: draws the layers and puts them together as one still.
 - `export.py`: writes the files the site loads into `assets/`.
+- `check.py`: rebuilds the approved stills from `assets/` and compares them.
 
 `scene.py` draws each layer on its own, with shore foam kept apart from the banks. Its random generator is shared by everything it draws, so changing the drawing order changes the picture.

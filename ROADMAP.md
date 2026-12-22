@@ -22,7 +22,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 - [x] Export lily pads, lotuses and petals as sprites
 - [x] Export the zone map for water, bank and rock
 - [x] Export the water noise tables
-- [ ] Check that the exported layers rebuild the approved still
+- [x] Check that the exported layers rebuild the approved still
 
 **Done when:** one command regenerates everything in `assets/`.
 
