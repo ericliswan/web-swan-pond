@@ -115,7 +115,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 - [x] Pause when the tab is hidden
 - [x] Respect reduced motion
 - [x] Fall back to a still picture without WebGL2
-- [ ] Hit 60 frames a second with 40 swans on a phone
+- [x] Hit 60 frames a second with 40 swans on a phone
 
 **Done when:** it runs smoothly on your phone and a friend's older one.
 
