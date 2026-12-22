@@ -53,7 +53,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 - [x] Test the clock around 6:00, 18:00 and midnight
 - [x] Blend between palettes in 16 steps
 - [x] Add ?time=day and ?time=night
-- [ ] Tune the night palette on the live site
+- [x] Tune the night palette on the live site
 
 **Done when:** changing your computer's clock changes the pond.
 
