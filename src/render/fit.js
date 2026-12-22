@@ -12,3 +12,8 @@ export function fit(width, height) {
     top: Math.floor((HEIGHT * scale - height) / 2),
   };
 }
+
+export function toPond(x, y, width, height) {
+  const { scale, left, top } = fit(width, height);
+  return { x: Math.floor((x + left) / scale), y: Math.floor((y + top) / scale) };
+}

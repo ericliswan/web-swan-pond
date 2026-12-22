@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fit } from '../src/render/fit.js';
+import { fit, toPond } from '../src/render/fit.js';
 
 test('the pond sits in the middle of the page with space around it', () => {
   assert.deepEqual(fit(1440, 900), { scale: 2, left: -240, top: -180 });
@@ -25,4 +25,12 @@ test('any window gets the biggest whole scale that fits, in the middle', () => {
       assert.ok(!fits(scale + 1));
     }
   }
+});
+
+test('a click lands on the pond pixel under it, even with the sides cropped', () => {
+  assert.deepEqual(toPond(720, 450, 1440, 900), { x: 240, y: 135 });
+  assert.deepEqual(toPond(241, 181, 1440, 900), { x: 0, y: 0 });
+  assert.deepEqual(toPond(0, 0, 1440, 900), { x: -120, y: -90 });
+  assert.deepEqual(toPond(0, 726, 1170, 2532), { x: 93, y: 0 });
+  assert.deepEqual(toPond(1169, 1805, 1170, 2532), { x: 386, y: 269 });
 });
