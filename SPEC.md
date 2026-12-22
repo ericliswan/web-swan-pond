@@ -2,7 +2,7 @@
 
 A full-screen, animated pixel-art pond. Click anywhere and a swan appears, then wanders around and does its own thing. The pond is bright teal during the visitor's day and dark and moody at night.
 
-The approved look is in `docs/target-day.png` and `docs/target-night.png`. When the site and those pictures disagree, the pictures win.
+The approved look is in `docs/target-day.png` and `docs/target-night.png`. When the site and those pictures disagree, the pictures win, except for the water. The water was redone after they were approved, so follow the Water section below instead.
 
 ## What a visitor sees
 
@@ -54,12 +54,13 @@ Draw order: water, reflections, ripples, far bank, then lilies and swans sorted 
 
 ### Water
 
-Port `water()` from `art/draw.py` to the shader. Export its random tables to a texture so the result matches the still.
+The soft patches of colour come from `water()` in `art/draw.py`, ported to the shader with its random tables exported to a texture. The light and the bank's reflection are drawn only in the shader, so they don't match the stills.
 
 - Water updates 10 times a second. Swans move at full frame rate.
-- To animate the light lines, move each cell's point around a small circle, each with its own starting angle. Lines should drift and re-form, never slide across the screen as one sheet.
-- Lines should be soft and curvy, and break up often. In the approved still some look like branches. Fix that here.
-- Tree reflections near the far bank wobble sideways, one row at a time.
+- Light on the water is short, flat dashes in loose clusters, smaller towards the far bank. Each one grows, splits from the middle and fades where it is. They never slide across the screen as one sheet.
+- The far bank is reflected upside down along the shoreline, squashed to about 70% height by skipping rows and drawn in dark water colours, with a ragged lower edge.
+- That reflection wobbles sideways by whole pixels, one row at a time, and more the further it is from the shore.
+- Open water gets a little darker towards the far bank.
 
 ### Reflections and ripples
 
