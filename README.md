@@ -1,12 +1,10 @@
 # Swan pond
 
-A pixel-art pond that fades into the page around it. Click it, or press Space or Enter, to add a swan. It's bright during your day and moody at night.
+A pixel-art pond that fades into the page around it. Click it, or press Space or Enter, to add a swan. It honks. The pond is bright during your day and moody at night.
 
 Live at <https://ericliswan.github.io/web-swan-pond/>.
 
-![The pond by day, with swans, lily pads and mossy rocks](docs/target-day.png)
-
-This picture is the look being built towards. The site is still in progress, and [ROADMAP.md](ROADMAP.md) shows how far along it is.
+![Swans dropping into the pond by day, then night falling and fireflies coming out](docs/pond.gif)
 
 ## Run it
 
