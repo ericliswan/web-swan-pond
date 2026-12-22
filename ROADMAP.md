@@ -64,7 +64,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 - [x] Draw the front, back and two diagonal views
 - [x] Add paddle frames
 - [x] Move a swan across the pond with smooth turning
-- [ ] Add its reflection
+- [x] Add its reflection
 - [x] Add ripples and a wake
 
 **Done when:** a single swan crossing the pond looks good enough to post.

@@ -3,6 +3,7 @@ import { createContext, loadSprites, loadTexture } from './render/gl.js';
 import { createIndexBuffer } from './render/index-buffer.js';
 import { createLayerPass } from './render/layer-pass.js';
 import { createPalettePass } from './render/palette-pass.js';
+import { createReflectionPass } from './render/reflection-pass.js';
 import { onResize } from './render/resize.js';
 import { createRipplePass } from './render/ripple-pass.js';
 import { createSpritePass } from './render/sprite-pass.js';
@@ -29,6 +30,7 @@ const water = createIndexBuffer(gl);
 const scene = createIndexBuffer(gl);
 const drawWater = createWaterPass(gl, noise, farBank);
 const drawLayer = createLayerPass(gl);
+const drawReflections = createReflectionPass(gl, sheet, water.texture);
 const drawRipples = createRipplePass(gl);
 const drawSprites = createSpritePass(gl, sheet);
 const showScene = createPalettePass(gl, palette, noise);
@@ -47,11 +49,13 @@ function updateWater() {
 }
 
 function drawPond() {
+  const swans = [swanSprite(swan, rects)];
   scene.bind();
   drawLayer(water.texture);
+  drawReflections(swans, waterUpdates / WATER_RATE);
   drawRipples(ripples);
   [foam, farBank].forEach(drawLayer);
-  drawSprites([...placed, swanSprite(swan, rects)]);
+  drawSprites([...placed, ...swans]);
   [nearBank, frontGrass].forEach(drawLayer);
   showScene(scene.texture, forcedTime ?? nightAmount(new Date()));
 }
