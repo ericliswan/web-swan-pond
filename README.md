@@ -15,3 +15,9 @@ python3 -m http.server 8000
 ```
 
 Then open <http://localhost:8000>. There is nothing to install or build.
+
+To run the tests, use Node 22.7 or newer:
+
+```
+node --test
+```
