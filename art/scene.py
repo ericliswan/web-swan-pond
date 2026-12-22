@@ -288,6 +288,12 @@ PADS = (
 LOTUSES = ((42, 172, 0, 9), (441, 166, 1, 17), (366, 102, 0, 5), (330, 216, 0, 30))
 LOTUS_KEY = {"1": "k1", "2": "k2", "3": "k3", "y": "ye"}
 PETAL = np.array([[I["k3"], I["k2"]]], np.uint8)
+FIREFLY = (
+    ("m",),
+    (".m.", "mym", ".m."),
+    ("..m..", ".mym.", "myyym", ".mym.", "..m.."),
+)
+FIREFLY_KEY = {".": 255, "m": I["m3"], "y": I["ye"]}
 
 
 def pads(im):

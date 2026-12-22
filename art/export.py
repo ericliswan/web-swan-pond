@@ -54,6 +54,7 @@ def sprites(petal_spots, swaying):
     for i in range(3):
         drawn[f"droplet-{i + 1}"] = droplet(i + 1)
         drawn[f"kick-{i}"] = kick(i)
+        drawn[f"firefly-{i}"] = np.array([[FIREFLY_KEY[c] for c in row] for row in FIREFLY[i]], np.uint8)
     for i in range(5):
         drawn[f"splash-{i}"] = splash(i)
     placed = []

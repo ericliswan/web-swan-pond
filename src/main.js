@@ -1,5 +1,6 @@
 import { nightAmount } from './clock.js';
 import { hideHint, placeHint, showHint } from './hint.js';
+import { fireflySprite } from './render/firefly-sprite.js';
 import { toPond } from './render/fit.js';
 import { createContext, loadSprites, loadTexture } from './render/gl.js';
 import { createGrassPass } from './render/grass-pass.js';
@@ -16,6 +17,7 @@ import { createSpritePass } from './render/sprite-pass.js';
 import { dropletSprite, legsSprite, shadowOf, splashSprite, swanSprite } from './render/swan-sprite.js';
 import { createWaterPass } from './render/water-pass.js';
 import { loadZones } from './render/zone-map.js';
+import { createFireflies, moveFireflies } from './sim/fireflies.js';
 import { addSwan, addSwanAnywhere, createPond, updatePond } from './sim/pond.js';
 import { createRandom } from './sim/random.js';
 import { fits } from './sim/zones.js';
@@ -50,6 +52,7 @@ const showScene = createPalettePass(gl, palette, noise);
 const pads = placed.filter(({ sprite }) => sprite.startsWith('pad'));
 const swaying = placed.filter(({ plant }) => plant !== undefined);
 const pond = createPond(zones, createRandom(Date.now()), SWANS, pads.map(toLily), placed.filter(({ sprite }) => sprite === 'petal'));
+const fireflies = createFireflies(createRandom(Date.now()));
 let waterUpdates = 0;
 let nextUpdate = 0;
 let lastFrame;
@@ -93,7 +96,10 @@ function drawPond() {
   drawShadows(byDepth.filter((swan, i) => !isAfloat(swan, i)).map(shadowOf), nearBank);
   drawSprites(ashore);
   drawGrass(waterUpdates / WATER_RATE);
-  showScene(scene.texture, nightNow());
+  const night = nightNow();
+  const out = fireflies.slice(0, Math.round(fireflies.length * night));
+  drawSprites(out.filter(({ glow }) => glow > 0).map((firefly) => fireflySprite(firefly, rects)));
+  showScene(scene.texture, night);
 }
 
 function frame(now) {
@@ -105,6 +111,7 @@ function frame(now) {
   const seconds = Math.min((now - (lastFrame ?? now)) / 1000, LONGEST_STEP);
   lastFrame = now;
   updatePond(pond, seconds, nightNow());
+  moveFireflies(fireflies, seconds);
   drawPond();
 }
 
