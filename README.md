@@ -58,6 +58,6 @@ node --test
 
 ## License
 
-[MIT](LICENSE). You can use, change and share the code and the art, as long as you credit me by keeping the copyright notice with it. A link back to this repo is welcome too.
+[Apache 2.0](LICENSE), © 2026 ericliswan. You can use, change and share the code and the art, including in paid projects. If you share it or your own version of it, include the license, keep the credit from [`NOTICE`](NOTICE), and mark the files you changed. A credit people can see, like a link in a footer, is welcome too.
 
 The two water recordings in `sounds/` aren't mine. They are free for anyone to use (CC0), from rubberduck's [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) and [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx), trimmed and softened.
