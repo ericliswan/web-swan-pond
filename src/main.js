@@ -2,10 +2,12 @@ import { nightAmount } from './clock.js';
 import { hideHint, placeHint, showHint } from './hint.js';
 import { toPond } from './render/fit.js';
 import { createContext, loadSprites, loadTexture } from './render/gl.js';
+import { createGrassPass } from './render/grass-pass.js';
 import { createIndexBuffer } from './render/index-buffer.js';
 import { createLayerPass } from './render/layer-pass.js';
 import { lilySprite, petalSprite, toLily } from './render/lily-sprite.js';
 import { createPalettePass } from './render/palette-pass.js';
+import { plantSprite } from './render/plant-sprite.js';
 import { createReflectionPass } from './render/reflection-pass.js';
 import { onResize } from './render/resize.js';
 import { createRipplePass } from './render/ripple-pass.js';
@@ -34,16 +36,19 @@ const [palette, noise, sheet, foam, farBank, nearBank, frontGrass, { rects, plac
   loadZones(),
 ]);
 const water = createIndexBuffer(gl);
+const bank = createIndexBuffer(gl);
 const scene = createIndexBuffer(gl);
-const drawWater = createWaterPass(gl, noise, farBank);
+const drawWater = createWaterPass(gl, noise, bank.texture);
 const drawLayer = createLayerPass(gl);
 const drawReflections = createReflectionPass(gl, sheet, water.texture);
 const drawShadows = createShadowPass(gl);
 const drawRipples = createRipplePass(gl);
 const drawSprites = createSpritePass(gl, sheet);
+const drawGrass = createGrassPass(gl, frontGrass);
 const showScene = createPalettePass(gl, palette, noise);
 
 const pads = placed.filter(({ sprite }) => sprite.startsWith('pad'));
+const swaying = placed.filter(({ plant }) => plant !== undefined);
 const pond = createPond(zones, createRandom(Date.now()), SWANS, pads.map(toLily), placed.filter(({ sprite }) => sprite === 'petal'));
 let waterUpdates = 0;
 let nextUpdate = 0;
@@ -54,8 +59,12 @@ function nightNow() {
 }
 
 function updateWater() {
+  const time = waterUpdates / WATER_RATE;
+  bank.bind();
+  drawLayer(farBank);
+  drawSprites(swaying.map((spot) => plantSprite(spot, rects, time)));
   water.bind();
-  drawWater(waterUpdates / WATER_RATE);
+  drawWater(time);
   waterUpdates += 1;
 }
 
@@ -72,7 +81,7 @@ function drawPond() {
   drawReflections(swans, waterUpdates / WATER_RATE);
   drawShadows(byDepth.map(shadowOf), water.texture);
   drawRipples(pond.ripples);
-  [foam, farBank].forEach(drawLayer);
+  [foam, bank.texture].forEach(drawLayer);
   const splashes = pond.splashes.map((splash) => splashSprite(splash, rects));
   const droplets = pond.droplets.map((droplet) => dropletSprite(droplet, rects));
   const plants = [
@@ -83,7 +92,7 @@ function drawPond() {
   drawLayer(nearBank);
   drawShadows(byDepth.filter((swan, i) => !isAfloat(swan, i)).map(shadowOf), nearBank);
   drawSprites(ashore);
-  drawLayer(frontGrass);
+  drawGrass(waterUpdates / WATER_RATE);
   showScene(scene.texture, nightNow());
 }
 

@@ -34,7 +34,7 @@ def lotus_sprite():
     return np.array(im)
 
 
-def sprites(petal_spots):
+def sprites(petal_spots, swaying):
     drawn = {"lotus": lotus_sprite(), "petal": PETAL, "swan-dip": dip(), "swan-sleep": sleep()}
     for turn, (name, (view, dx, dy)) in enumerate(VIEWS.items()):
         for step in (0, 1, 2, 3, None):
@@ -57,6 +57,12 @@ def sprites(petal_spots):
     for i in range(5):
         drawn[f"splash-{i}"] = splash(i)
     placed = []
+    for i, frames in enumerate(swaying):
+        ys, xs = np.nonzero((np.array(frames) != 255).any(axis=0))
+        x, y = int(xs.min()), int(ys.min())
+        for k, a in enumerate(frames):
+            drawn[f"plant-{i}-{k}"] = a[y : ys.max() + 1, x : xs.max() + 1]
+        placed.append({"sprite": f"plant-{i}-{LEANS.index(0)}", "x": x, "y": y, "flip": False, "plant": i})
     for i, p in enumerate(PADS):
         drawn[f"pad-{i}"], x, y = pad_sprite(p)
         placed.append({"sprite": f"pad-{i}", "x": x, "y": y, "flip": False, "pad": i})
@@ -109,10 +115,12 @@ def noise():
 
 if __name__ == "__main__":
     ASSETS.mkdir(exist_ok=True)
-    _, parts, petal_spots = build()
+    _, parts, swaying, petal_spots = build()
     for name, a in parts.items():
         save(name, a)
     save("palette", np.stack([pal(0), pal(1)]))
-    sprites(petal_spots)
+    sprites(petal_spots, swaying)
+    for frames in swaying:
+        over(parts["far-bank"], still(frames))
     save("zones", zones(parts["far-bank"], parts["near-bank"]))
     save("noise", noise())

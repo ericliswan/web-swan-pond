@@ -111,46 +111,73 @@ def far_bank(rnd):
             if n > 0.7:
                 a[y + 2, x] = I["line1"]
     im = Image.fromarray(a)
-    d = ImageDraw.Draw(im)
-
-    def cattail(x, y, h, n):
-        for i in range(n + 3):
-            q = -math.pi / 2 + rnd.uniform(-0.55, 0.55)
-            blade(
-                d,
-                x + rnd.uniform(-3, 3),
-                y,
-                q,
-                h * rnd.uniform(0.5, 0.95),
-                3,
-                "f3",
-                "f4" if i % 2 else None,
-                0.12,
-            )
-        for i in range(n):
-            tx = x + (i - (n - 1) / 2) * 7 + rnd.uniform(-2, 2)
-            ty = y - h * rnd.uniform(0.9, 1.15)
-            d.line([(x + i - 1, y), (tx, ty)], fill=I["f4"])
-            d.rectangle([tx - 1, ty - 9, tx + 1, ty], fill=I["c1"])
-            d.line([(tx + 1, ty - 8), (tx + 1, ty)], fill=I["c0"])
-            d.line([(tx - 1, ty - 8), (tx - 1, ty - 4)], fill=I["c2"])
-            d.line([(tx, ty - 12), (tx, ty - 10)], fill=I["oh"])
-
-    for x, h, n in ((62, 30, 2), (371, 32, 3)):
-        cattail(x, int(shore[x]) + 6, h, n)
+    for x, _, _ in CATTAILS:
         waterline(im, x, int(shore[x]) + 6, 8, 2.4, x, gap=0.2)
-    for x, y, q, l in (
-        (-4, 26, 0.2, 62),
-        (2, 8, 0.55, 58),
-        (30, -6, 1.2, 44),
-        (486, 20, math.pi - 0.25, 66),
-        (480, 0, math.pi - 0.7, 60),
-        (440, -8, math.pi - 1.15, 46),
-        (250, -10, 1.3, 34),
-        (212, -10, 1.75, 32),
-    ):
-        fern(d, x, y, q, l, ("f4", "f3", "f5") if l > 50 else ("f3", "f2", "f4"))
     return split_foam(im)
+
+
+CATTAILS = ((62, 30, 2), (371, 32, 3))
+FERNS = (
+    (-4, 26, 0.2, 62),
+    (2, 8, 0.55, 58),
+    (30, -6, 1.2, 44),
+    (486, 20, math.pi - 0.25, 66),
+    (480, 0, math.pi - 0.7, 60),
+    (440, -8, math.pi - 1.15, 46),
+    (250, -10, 1.3, 34),
+    (212, -10, 1.75, 32),
+)
+# how far the tip leans in each frame, in pixels, the middle one is the still
+LEANS = (-2, -1, 0, 1, 2)
+
+
+def cattail(d, rnd, lean, x, h, n):
+    y = int(shore[x]) + 6
+    for i in range(n + 3):
+        q = -math.pi / 2 + rnd.uniform(-0.55, 0.55) + lean / h
+        blade(
+            d,
+            x + rnd.uniform(-3, 3),
+            y,
+            q,
+            h * rnd.uniform(0.5, 0.95),
+            3,
+            "f3",
+            "f4" if i % 2 else None,
+            0.12,
+        )
+    for i in range(n):
+        tx = x + (i - (n - 1) / 2) * 7 + rnd.uniform(-2, 2) + lean
+        ty = y - h * rnd.uniform(0.9, 1.15)
+        d.line([(x + i - 1, y), (tx, ty)], fill=I["f4"])
+        d.rectangle([tx - 1, ty - 9, tx + 1, ty], fill=I["c1"])
+        d.line([(tx + 1, ty - 8), (tx + 1, ty)], fill=I["c0"])
+        d.line([(tx - 1, ty - 8), (tx - 1, ty - 4)], fill=I["c2"])
+        d.line([(tx, ty - 12), (tx, ty - 10)], fill=I["oh"])
+
+
+def hanging_fern(d, rnd, lean, x, y, q, l):
+    fern(d, x, y, q - lean / l, l, ("f4", "f3", "f5") if l > 50 else ("f3", "f2", "f4"))
+
+
+def plants(rnd):
+    """every frame of each cattail and fern, back to front"""
+    drawn = []
+    for draw_plant, spots in ((cattail, CATTAILS), (hanging_fern, FERNS)):
+        for spot in spots:
+            state = rnd.getstate()
+            frames = []
+            for lean in LEANS:
+                rnd.setstate(state)
+                im = Image.new("L", (W, H), 255)
+                draw_plant(ImageDraw.Draw(im), rnd, lean, *spot)
+                frames.append(np.array(im))
+            drawn.append(frames)
+    return drawn
+
+
+def still(frames):
+    return frames[LEANS.index(0)]
 
 
 def near_bank():
@@ -269,17 +296,20 @@ def petals(rnd, a):
 
 def layers(rnd):
     far, foam = far_bank(rnd)
+    swaying = plants(rnd)
     near, near_foam = near_bank()
     over(foam, near_foam)
-    return {"foam": foam, "far-bank": far, "near-bank": near, "front-grass": front_grass(rnd)}
+    return {"foam": foam, "far-bank": far, "near-bank": near, "front-grass": front_grass(rnd)}, swaying
 
 
 def build():
     rnd = random.Random(4)
-    parts = layers(rnd)
+    parts, swaying = layers(rnd)
     a = water()
     over(a, parts["foam"])
     over(a, parts["far-bank"])
+    for frames in swaying:
+        over(a, still(frames))
     im = Image.fromarray(a)
     pads(im)
     swans(im)
@@ -289,7 +319,7 @@ def build():
     put(im, walk(), 408, 240, wl=36, refl=False)
     a = np.array(im)
     over(a, parts["front-grass"])
-    return a, parts, petals(rnd, a)
+    return a, parts, swaying, petals(rnd, a)
 
 
 if __name__ == "__main__":
@@ -297,7 +327,7 @@ if __name__ == "__main__":
 
     out = Path(__file__).parent / "out"
     out.mkdir(exist_ok=True)
-    scene, _, _ = build()
+    scene, *_ = build()
     for k, name in enumerate(("day", "night")):
         img = Image.fromarray(pal(k)[scene])
         img.resize((W * 4, H * 4), Image.NEAREST).save(out / f"pond-{name}.png")

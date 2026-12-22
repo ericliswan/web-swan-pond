@@ -12,6 +12,7 @@ export function createIndexBuffer(gl) {
     bind() {
       gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
       gl.viewport(0, 0, WIDTH, HEIGHT);
+      gl.clearBufferfv(gl.COLOR, 0, [1, 1, 1, 1]);
     },
   };
 }
