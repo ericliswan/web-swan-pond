@@ -2,7 +2,7 @@
 
 An animated pixel-art pond that fades into the page around it. Click it and a swan appears, then wanders around and does its own thing. The pond is bright teal during the visitor's day and dark and moody at night.
 
-The approved look is in `docs/target-day.png` and `docs/target-night.png`. When the site and those pictures disagree, the pictures win, except for the water, the edges of the pond and how bright the swans are at night. All three changed after they were approved. Follow the Rendering section below for the water and edges, and the palette in `art/draw.py` for the swans.
+The approved look is in `docs/target-day.png` and `docs/target-night.png`. When the site and those pictures disagree, the pictures win, except for the water, the edges of the pond, how bright the swans are at night, and the tall grass and extra lilies along the bottom. All four changed after they were approved. Follow the Rendering section below for the water and edges, the palette in `art/draw.py` for the swans, and `art/scene.py` for the grass and lilies.
 
 ## What a visitor sees
 
@@ -50,7 +50,7 @@ Rules:
 - Never scale or rotate a sprite. Mirroring is fine.
 - Load index images with colour-space conversion and premultiplied alpha turned off, or the numbers will be corrupted.
 
-Draw order: water, reflections, ripples, far bank, then lilies and swans sorted by their y position, then near bank, then front grass.
+Draw order: water, reflections, ripples, far bank, then lilies and swans sorted by their y position, then near bank, then front grass, then fireflies at night.
 
 ### Water
 
