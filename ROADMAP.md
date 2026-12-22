@@ -63,7 +63,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 - [x] Export the side-view swan and show it on the water
 - [x] Draw the front, back and two diagonal views
 - [x] Add paddle frames
-- [ ] Move a swan across the pond with smooth turning
+- [x] Move a swan across the pond with smooth turning
 - [ ] Add its reflection
 - [ ] Add ripples and a wake
 
