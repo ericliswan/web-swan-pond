@@ -116,6 +116,17 @@ def faded(scene, colours):
     return np.round(colours[-1] * (1 - pond) + colours[scene] * pond).astype(np.uint8)
 
 
+def enlarged(a, times):
+    return a.repeat(times, 0).repeat(times, 1)
+
+
+def icon():
+    view, dx, dy = VIEWS["side"]
+    a = np.full((45, 45), I["w2"], np.uint8)
+    over(a, paddle(view(), dx, dy)[0], 1, 5)
+    return enlarged(pal(0)[a], 4)
+
+
 def noise_tile(seed, start):
     i = np.arange(start, start + 128)
     tile = np.empty((128, 128))
@@ -137,6 +148,8 @@ if __name__ == "__main__":
         still_scene, parts, swaying, petal_spots = build(s, lines=False)
         for k, name in enumerate(("day", "night")):
             save(f"{shape}/still-{name}", faded(still_scene, pal(k)))
+        if shape == "wide":
+            save("preview", enlarged(pal(0)[still_scene[40:250, 60:460]], 3))
         for name, a in parts.items():
             save(f"{shape}/{name}", a)
         for frames in swaying:
@@ -146,4 +159,5 @@ if __name__ == "__main__":
     save("palette", np.stack([pal(0), pal(1)]))
     (ASSETS / "page.css").write_text(f":root {{ --day-page: {P[-1][1]}; --night-page: {P[-1][2]}; }}\n")
     sprites(scenes)
+    save("icon", icon())
     save("noise", noise())
