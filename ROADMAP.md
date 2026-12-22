@@ -31,7 +31,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 - [x] Set up WebGL2 with a 480x270 index buffer
 - [x] Add the palette pass
 - [x] Scale by whole numbers and crop to cover the window
-- [ ] Draw the far bank, near bank and grass layers
+- [x] Draw the far bank, near bank and grass layers
 - [ ] Handle window resizing and high-density screens
 
 **Done when:** the banks look sharp at any window size, over flat teal water.
