@@ -16,18 +16,23 @@ const int W4 = 5;
 const int LINE1 = 6;
 const int LINE2 = 7;
 
+const int UNDER = -1;
+const int FAINT = 1;
+
 // which 128px tile of noise.png to read, same order as art/export.py
 const int BASE = 0;
-const int WARP_X = 3;
-const int WARP_Y = 5;
-const int THICKNESS = 7;
-const int START_ANGLE = 9;
+const int PATCHES = 3;
+const int GLINT_X = 5;
+const int GLINT_Y = 6;
+const int CHANCE = 7;
+const int SIZE = 8;
+const int START = 9;
+const int BEND = 9;
 const int WOBBLE = 9;
 const int SPEED = 10;
 const int EDGE = 10;
-const int CELL_POINTS = 13;
 
-const vec2 CELL_SCALE = vec2(0.9, 1.6);
+const vec2 GLINT_CELLS = vec2(1.3, 2.9);
 
 // water tone for each bank colour, palette numbers 8 to 22
 const int REFLECTED[15] = int[](
@@ -60,18 +65,6 @@ float layeredNoise(vec2 p, int tile, int layers) {
   return sum / total;
 }
 
-float cellAngle(ivec2 c) {
-  return cell(c, START_ANGLE) * 6.2832 + time * mix(0.35, 0.7, cell(c, SPEED));
-}
-
-// circles slowly but never leaves its cell, lightLine only looks 1 cell away
-vec2 cellPoint(ivec2 c) {
-  ivec2 at = (c & 63) + ivec2(0, CELL_POINTS * 128);
-  vec2 centre = vec2(texelFetch(noise, at, 0).r, texelFetch(noise, at + ivec2(64, 0), 0).r);
-  float angle = cellAngle(c);
-  return mix(vec2(0.2), vec2(0.8), centre) + 0.2 * vec2(cos(angle), sin(angle));
-}
-
 float depthAt(vec2 pixel) {
   return (pixel.y + 70.0) / 200.0;
 }
@@ -89,49 +82,43 @@ int openWater(float tone) {
   return W2;
 }
 
-// 0 for no line, otherwise LINE1 or the brighter LINE2 in its middle
-int lightLine(vec2 pixel) {
-  vec2 pond = pondAt(pixel);
-  vec2 warp = vec2(layeredNoise(pond * 1.2, WARP_X, 2), layeredNoise(pond * 1.2, WARP_Y, 2)) - 0.5;
-  vec2 p = pond * CELL_SCALE + warp * vec2(1.2, 1.7);
+vec2 pixelAt(vec2 pond) {
+  float depth = exp(pond.y / 7.6);
+  return vec2(pond.x * depth * 46.0 + ${WIDTH / 2}.0, depth * 200.0 - 70.0);
+}
 
-  ivec2 home = ivec2(floor(p));
-  ivec2 cells[3];
-  vec2 away[3];
-  vec3 d = vec3(9.0);
+// flat dashes of light that grow, split in the middle and go, 1 at a time in each cell
+// 0 for none, FAINT, LINE1, LINE2, or UNDER for the dark edge below a dash
+int glint(vec2 pixel) {
+  int found = 0;
+  ivec2 home = ivec2(floor(pondAt(pixel) * GLINT_CELLS));
   for (int y = -1; y <= 1; y++) {
     for (int x = -1; x <= 1; x++) {
       ivec2 c = home + ivec2(x, y);
-      vec2 v = p - vec2(c) - cellPoint(c);
-      float l = length(v);
-      if (l < d.x) {
-        d = vec3(l, d.xy);
-        cells[1] = cells[0]; away[1] = away[0];
-        cells[0] = c; away[0] = v;
-      } else if (l < d.y) {
-        d = vec3(d.x, l, d.y);
-        cells[1] = c; away[1] = v;
-      } else if (l < d.z) {
-        d.z = l;
+      float life = time / mix(2.5, 4.5, cell(c, SPEED)) + cell(c, START);
+      float age = fract(life);
+      ivec2 seed = c + int(life) * ivec2(37, 17);
+      vec2 pond = (vec2(c) + vec2(cell(seed, GLINT_X), cell(seed, GLINT_Y))) / GLINT_CELLS;
+      float patches = smoothstep(0.45, 0.62, layeredNoise(pond * vec2(0.5, 0.8) + floor(life) * 0.06, PATCHES, 2));
+      float chance = cell(seed, CHANCE);
+      if (chance > 0.25 + 0.5 * patches) continue;
+
+      vec2 away = pixel - floor(pixelAt(pond));
+      float reach = mix(3.0, 15.0, pow(cell(seed, SIZE), 2.0)) * depthAt(pixel) * smoothstep(0.0, 0.3, age);
+      float along = abs(away.x) / reach;
+      float gap = smoothstep(0.5, 1.0, age);
+      // stop before the ends shrink to single pixels
+      if (along > 1.0 || along < gap || reach * (1.0 - gap) < 2.0) continue;
+
+      float bend = reach < 6.0 || along < 0.6 ? 0.0 : cell(seed, BEND) < 0.5 ? 1.0 : -1.0;
+      if (away.y == bend) {
+        found = max(found, chance > 0.6 * patches ? FAINT : along < 0.5 ? LINE2 : LINE1);
+      } else if (away.y == bend + 1.0 && found == 0) {
+        found = UNDER;
       }
     }
   }
-
-  vec2 slope = away[1] / d.y - away[0] / d.x;
-  vec2 across = vec2(dot(slope, dFdx(p)), dot(slope, dFdy(p)));
-  float pixelsAway = (d.y - d.x) / length(across);
-  float flatness = abs(across.y) / length(across);
-
-  float fade = 0.5 + 0.5 * sin((cellAngle(cells[0]) + cellAngle(cells[1])) * 0.5);
-  float patches = layeredNoise(pond * vec2(0.8, 0.9), THICKNESS, 2);
-  float width = 1.5
-    // thin out where 3 cells meet, otherwise the lines join up and look like branches
-    * smoothstep(0.0, 0.25, d.z - d.y)
-    * smoothstep(0.05, 0.6, fade)
-    * smoothstep(0.3, 0.6, patches)
-    * smoothstep(0.1, 0.8, flatness);
-  if (width < 0.5 || pixelsAway > width) return 0;
-  return pixelsAway < width - 1.0 ? LINE2 : LINE1;
+  return found;
 }
 
 float shoreAt(float x) {
@@ -162,9 +149,10 @@ void main() {
   int mirrored = reflection(pixel);
   if (mirrored >= 0) tone = mirrored;
 
-  int line = lightLine(pixel);
-  if (line > 0) tone = mirrored >= 0 ? tone + 2 : line;
-  else if (lightLine(pixel - vec2(1.0, 2.0)) > 0) tone = max(tone - 1, ABYSS);
+  int light = glint(pixel);
+  if (light == UNDER) tone = max(tone - 1, ABYSS);
+  if (light == FAINT) tone = min(tone + 1, W4);
+  if (light >= LINE1) tone = mirrored >= 0 ? tone + 2 : light;
   index = vec4(float(tone) / 255.0);
 }`);
 
