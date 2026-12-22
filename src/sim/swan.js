@@ -9,6 +9,7 @@ const STATES = {
   preen: { chance: 1, shortest: 2, longest: 5, speed: 0, sideOn: true },
   dunk: { chance: 1, shortest: 2, longest: 3, speed: 0, sideOn: true, afloat: true },
   follow: { chance: 2, shortest: 5, longest: 15, speed: 20, afloat: true },
+  arrive: { chance: 0, shortest: 0.6, longest: 0.6, speed: 0, sideOn: true },
   nap: { chance: 0.25, atNight: 2, shortest: 10, longest: 30, speed: 0, sideOn: true },
 };
 const SPEED_UP = 12;
@@ -23,16 +24,24 @@ const FACING = 0.2;
 const RISE_RATE = 2.5;
 const TRAIL = 45;
 const NEARBY = 160;
+const DROP = 28;
+const FALLS_FOR = 0.35;
 
 export function createSwan(x, y, heading, random) {
-  const swan = { x, y, heading, angle: heading * HEADING_STEP, speed: 0, side: 1, paddled: 0, nextRipple: 0, risen: 0, random };
+  const swan = { x, y, heading, angle: heading * HEADING_STEP, speed: 0, side: 1, paddled: 0, nextRipple: 0, risen: 0, height: 0, random };
   startState(swan, pickState(random, Object.keys(STATES).filter((state) => state !== 'waddle' && state !== 'follow')));
   return swan;
+}
+
+export function arrive(swan) {
+  startState(swan, 'arrive');
+  swan.height = DROP;
 }
 
 export function updateSwan(swan, pond, seconds, night = 0) {
   if (isPosing(swan) || !STATES[swan.state].sideOn) swan.left -= seconds;
   if (isDone(swan, pond)) moveOn(swan, pond, night);
+  swan.height = heightNow(swan);
 
   const { zones } = pond;
   const { speed, sideOn } = STATES[swan.state];
@@ -72,6 +81,11 @@ export function turnTo(swan, angle, seconds) {
   swan.angle += limit(turnBetween(swan.angle, angle), TURN_RATE * seconds);
   const off = turnBetween(swan.heading * HEADING_STEP, swan.angle);
   if (Math.abs(off) > HEADING_SLACK) swan.heading = (swan.heading + Math.sign(off) + 8) % 8;
+}
+
+function heightNow({ state, lasts, left }) {
+  if (state !== 'arrive') return 0;
+  return DROP * Math.max(0, 1 - ((lasts - left) / FALLS_FOR) ** 2);
 }
 
 function chooseWay(swan, pond) {
@@ -133,7 +147,8 @@ function moveOn(swan, pond, night) {
   const leader = findLeader(pond, swan);
   const afloat = fits(pond.zones, swan.x, swan.y);
   let choices = Object.keys(STATES).filter((state) => state !== swan.state
-    && (state !== 'waddle' || walk) && (state !== 'follow' || leader) && (afloat || !STATES[state].afloat));
+    && (state !== 'waddle' || walk) && (state !== 'follow' || leader) && (afloat || !STATES[state].afloat)
+    && (swan.state !== 'arrive' || !STATES[state].sideOn));
   // halfway up the bank it can only keep going, or wait for room
   if (!afloat && !stands(pond.zones, swan.x, swan.y)) choices = [walk ? 'waddle' : 'idle'];
   if (swan.state === 'waddle') swan.target = undefined;

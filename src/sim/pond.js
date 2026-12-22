@@ -1,8 +1,9 @@
 import { moveDroplets, splash } from './droplets.js';
 import { createRandom } from './random.js';
 import { growRipples, leaveRings, leaveWake } from './ripples.js';
-import { pickSpot } from './steer.js';
-import { createSwan, isPosing, updateSwan } from './swan.js';
+import { nearestOpen, pickSpot } from './steer.js';
+import { arrive, createSwan, isPosing, updateSwan } from './swan.js';
+import { WATER, fits, zoneAt } from './zones.js';
 
 export const SPLASH_LASTS = 0.45;
 
@@ -15,20 +16,28 @@ const REACH = 11;
 const FOOT = 16;
 
 export function createPond(zones, random, count) {
-  const pond = { zones, swans: [], ripples: [], splashes: [], droplets: [] };
-  for (let i = 0; i < count; i++) {
-    const { x, y } = pickSpot(pond, random);
-    pond.swans.push(createSwan(x, y, Math.floor(random() * 8), createRandom(random() * 2 ** 32)));
-  }
+  const pond = { zones, random, swans: [], ripples: [], splashes: [], droplets: [] };
+  for (let i = 0; i < count; i++) spawn(pond, pickSpot(pond, random), Math.floor(random() * 8));
   return pond;
+}
+
+export function addSwan(pond, clicked) {
+  if (zoneAt(pond.zones, clicked.x, clicked.y) !== WATER) return;
+  const spot = nearestOpen(pond, clicked, fits);
+  if (spot) arrive(spawn(pond, spot, pond.random() < 0.5 ? 0 : 4));
 }
 
 export function updatePond(pond, seconds, night = 0) {
   for (const swan of pond.swans) {
     const wasUnder = isUnder(swan);
+    const wasUp = swan.height > 0;
     updateSwan(swan, pond, seconds, night);
     if (['paddle', 'follow'].includes(swan.state)) leaveWake(pond.ripples, swan);
     if (!wasUnder && isUnder(swan)) hitWater(pond, swan);
+    if (wasUp && swan.height === 0) {
+      hitWater(pond, swan);
+      leaveRings(pond.ripples, swan);
+    }
     if (isUnder(swan) && swan.random() < KICKS * seconds) kick(pond, swan);
     if (wasUnder && !isUnder(swan)) {
       splash(pond.droplets, swan, REACH, DRIPS, swan.random);
@@ -39,6 +48,12 @@ export function updatePond(pond, seconds, night = 0) {
   for (const thrown of pond.splashes) thrown.age += seconds;
   pond.splashes = pond.splashes.filter(({ age }) => age < SPLASH_LASTS);
   pond.droplets = moveDroplets(pond.droplets, pond.ripples, seconds);
+}
+
+function spawn(pond, { x, y }, heading) {
+  const swan = createSwan(x, y, heading, createRandom(pond.random() * 2 ** 32));
+  pond.swans.push(swan);
+  return swan;
 }
 
 function hitWater(pond, swan) {

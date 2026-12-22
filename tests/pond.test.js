@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createPond, updatePond } from '../src/sim/pond.js';
+import { addSwan, createPond, updatePond } from '../src/sim/pond.js';
 import { createRandom } from '../src/sim/random.js';
 import { distance } from '../src/sim/steer.js';
 import { createSwan } from '../src/sim/swan.js';
-import { fits, stands, wades } from '../src/sim/zones.js';
+import { WATER, fits, stands, wades, zoneAt } from '../src/sim/zones.js';
 import { readZones } from './zone-map.js';
 
 const SECONDS = 1 / 60;
@@ -109,4 +109,38 @@ test('dunking throws up a splash, and leaves rings once the swan is back up', ()
   Object.assign(swan, { state: 'idle', left: 9 });
   for (let i = 0; i < 60 * 4; i++) updatePond(pond, SECONDS);
   assert.deepEqual([pond.splashes, pond.droplets, pond.ripples], [[], [], []]);
+});
+
+test('clicking the water drops a swan in with a splash', () => {
+  const pond = createPond(zones, createRandom(1), 0);
+  addSwan(pond, { x: 240, y: 170 });
+  const [swan] = pond.swans;
+  assert.deepEqual([swan.x, swan.y], [240, 170]);
+  let falling = 0;
+  for (; swan.height > 0; falling += SECONDS) {
+    assert.equal(pond.splashes.length, 0);
+    updatePond(pond, SECONDS);
+  }
+  assert.ok(falling > 0.2 && falling < 0.6, `fell for ${falling} s`);
+  assert.equal(pond.splashes.length, 1);
+  assert.equal(pond.ripples.filter(({ radius }) => radius > 6).length, 2);
+  for (let i = 0; i < 60; i++) updatePond(pond, SECONDS);
+  assert.ok(!['arrive', 'preen', 'dunk', 'nap'].includes(swan.state), `${swan.state} straight after landing`);
+});
+
+test('clicking rocks, plants or past the edge adds nothing, and a crowded spot uses the nearest gap', () => {
+  const pond = createPond(zones, createRandom(1), 0);
+  for (let y = -40; y < 310; y += 7) {
+    for (let x = -40; x < 520; x += 7) {
+      const before = pond.swans.length;
+      addSwan(pond, { x, y });
+      if (pond.swans.length > before) assert.equal(zoneAt(zones, x, y), WATER, `added one at ${x}, ${y}`);
+      pond.swans.length = Math.min(pond.swans.length, 12);
+    }
+  }
+  assert.equal(pond.swans.length, 12);
+  pond.swans.forEach((swan, n) => {
+    assert.ok(fits(zones, swan.x, swan.y));
+    for (const other of pond.swans.slice(n + 1)) assert.ok(distance(swan, other) > 36);
+  });
 });

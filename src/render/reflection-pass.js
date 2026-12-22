@@ -1,8 +1,7 @@
 import { WIDTH, HEIGHT, createProgram } from './gl.js';
-import { WATERLINE } from './swan-sprite.js';
+import { BELOW } from './swan-sprite.js';
 
 const SQUASH = 0.62;
-const ROWS = Math.floor(WATERLINE * SQUASH);
 const SWAY = 4;
 
 export function createReflectionPass(gl, sheet, water) {
@@ -37,7 +36,7 @@ void main() {
   if (pixel.x < 0 || pixel.x >= source.z) discard;
   if (flip) pixel.x = source.z - 1 - pixel.x;
 
-  int seen = read(sheet, source.xy + ivec2(pixel.x, ${WATERLINE - 1} - int(below / ${SQUASH})));
+  int seen = read(sheet, source.xy + ivec2(pixel.x, source.w - ${BELOW + 1} - int(below / ${SQUASH})));
   if (seen == 255) discard;
   int tone = W1;
   if (seen >= S1 && seen <= OH) tone = pixel.y >= 6 && read(water, spot) < W4 ? W4 : LINE1;
@@ -60,8 +59,8 @@ void main() {
     gl.bindTexture(gl.TEXTURE_2D, water);
     for (const { rect, x, y, rise, flip } of sprites) {
       const left = Math.round(x);
-      const top = Math.round(y) + WATERLINE + 1 + rise * 2;
-      gl.viewport(left - SWAY, top, rect.w + SWAY * 2, ROWS);
+      const top = Math.round(y) + rect.h - BELOW + 1 + rise * 2;
+      gl.viewport(left - SWAY, top, rect.w + SWAY * 2, Math.floor((rect.h - BELOW) * SQUASH));
       gl.uniform4i(source, rect.x, rect.y, rect.w, rect.h);
       gl.uniform2i(corner, left, top);
       gl.uniform1i(mirrored, flip);

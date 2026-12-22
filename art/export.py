@@ -46,6 +46,7 @@ def sprites(petal_spots):
     for i in range(2):
         drawn[f"swan-preen-{i}"] = preen(i)
         drawn[f"swan-dunk-{i}"] = dunk(i)
+        drawn[f"swan-land-{i}"] = land(i)
     for i in range(3):
         drawn[f"droplet-{i + 1}"] = droplet(i + 1)
         drawn[f"kick-{i}"] = kick(i)

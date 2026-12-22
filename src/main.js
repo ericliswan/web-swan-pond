@@ -1,4 +1,5 @@
 import { nightAmount } from './clock.js';
+import { toPond } from './render/fit.js';
 import { createContext, loadSprites, loadTexture } from './render/gl.js';
 import { createIndexBuffer } from './render/index-buffer.js';
 import { createLayerPass } from './render/layer-pass.js';
@@ -11,7 +12,7 @@ import { createSpritePass } from './render/sprite-pass.js';
 import { dropletSprite, legsSprite, shadowOf, splashSprite, swanSprite } from './render/swan-sprite.js';
 import { createWaterPass } from './render/water-pass.js';
 import { loadZones } from './render/zone-map.js';
-import { createPond, updatePond } from './sim/pond.js';
+import { addSwan, createPond, updatePond } from './sim/pond.js';
 import { createRandom } from './sim/random.js';
 import { fits } from './sim/zones.js';
 
@@ -87,6 +88,13 @@ function frame(now) {
   updatePond(pond, seconds, nightNow());
   drawPond();
 }
+
+canvas.addEventListener('click', ({ clientX, clientY }) => {
+  const { left, top, width, height } = canvas.getBoundingClientRect();
+  const x = (clientX - left) * canvas.width / width;
+  const y = (clientY - top) * canvas.height / height;
+  addSwan(pond, toPond(x, y, canvas.width, canvas.height));
+});
 
 updateWater();
 onResize(canvas, drawPond);

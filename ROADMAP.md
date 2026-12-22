@@ -89,7 +89,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 ## 8. Clicking
 
 - [x] Turn a click into a pond position, with tests for cropping
-- [ ] Spawn a swan with a splash on water
+- [x] Spawn a swan with a splash on water
 - [ ] Spawn a swan with a hop on the bank
 - [ ] Sort swans and lilies by depth
 - [ ] Add the flying-away animation and the 40-swan limit

@@ -1,7 +1,8 @@
 import { SPLASH_LASTS } from '../sim/pond.js';
 import { isPosing } from '../sim/swan.js';
 
-export const WATERLINE = 30;
+// rows of a sprite from the waterline down
+export const BELOW = 2;
 
 const VIEWS = ['side', 'front-side', 'front', 'front-side', 'side', 'back-side', 'back', 'back-side'];
 const FACES_RIGHT = [0, 1, 7];
@@ -9,6 +10,7 @@ const FRAME_DISTANCE = 4;
 // a dip with every step, so it rocks from side to side
 const WADDLE = [0, 3, 1, 2];
 const LEGS = 6;
+const HIGH = 60;
 const SHADOWS = { side: 17, 'front-side': 15, front: 12, 'back-side': 15, back: 12 };
 const LOOKS = [null, 'look-0', null, 'look-1'];
 const LOOK_SECONDS = 0.8;
@@ -17,40 +19,43 @@ const NIBBLE_SECONDS = 0.2;
 const DIP_SECONDS = 0.2;
 const KICK_SECONDS = 0.15;
 const TUCK_SECONDS = 0.4;
+const FOLD_SECONDS = 0.12;
 const SPLASH_FRAMES = { splash: 5, kick: 3 };
 
 const POSES = {
   preen: ({ left }) => `preen-${pick(NIBBLES, left / NIBBLE_SECONDS)}`,
   dunk: (swan) => (fromEnds(swan) < DIP_SECONDS ? 'dip' : `dunk-${pick([0, 1], swan.left / KICK_SECONDS)}`),
+  arrive: ({ height, left }) => (height > 0 ? 'land-0' : left > FOLD_SECONDS ? 'land-1' : 'side-3'),
   nap: (swan) => (fromEnds(swan) < TUCK_SECONDS ? 'preen-0' : 'sleep'),
 };
 
 export function swanSprite(swan, rects) {
   const { x, y, heading } = swan;
-  const rise = Math.round(swan.risen * LEGS);
+  const rise = Math.round(swan.risen * LEGS + swan.height);
+  const rect = rects[`swan-${pose(swan)}`];
   return {
-    rect: rects[`swan-${pose(swan)}`],
-    x: x - 21,
-    y: y - WATERLINE - rise,
+    rect,
+    x: x - rect.w / 2,
+    y: y - rect.h + BELOW - rise,
     rise,
     flip: FACES_RIGHT.includes(heading),
   };
 }
 
 export function legsSprite(swan, rects) {
-  const { heading, paddled, speed } = swan;
-  const { x, y, rise, flip } = swanSprite(swan, rects);
+  const { x, heading, paddled, speed } = swan;
+  const { rise, flip } = swanSprite(swan, rects);
   const rect = rects[`legs-${VIEWS[heading]}-${speed > 0 ? Math.floor(paddled / FRAME_DISTANCE) % 4 : 'stand'}`];
-  return { rect: { ...rect, h: rise < LEGS ? rise : rect.h }, x, y: y + WATERLINE + 1, flip };
+  return { rect: { ...rect, h: rise < LEGS ? rise : rect.h }, x: x - rect.w / 2, y: swan.y + 1 - rise, flip };
 }
 
-export function shadowOf({ x, y, heading }) {
-  return { x: x + 2, y: y + 1, radius: SHADOWS[VIEWS[heading]] };
+export function shadowOf({ x, y, heading, height }) {
+  return { x: x + 2, y: y + 1, radius: Math.round(SHADOWS[VIEWS[heading]] * (1 - height / HIGH)) };
 }
 
 export function splashSprite({ kind, x, y, age }, rects) {
   const rect = rects[`${kind}-${Math.floor((age / SPLASH_LASTS) * SPLASH_FRAMES[kind])}`];
-  return { rect, x: x - rect.w / 2, y: y - WATERLINE, flip: false };
+  return { rect, x: x - rect.w / 2, y: y - rect.h + BELOW, flip: false };
 }
 
 export function dropletSprite({ x, y, height, size }, rects) {

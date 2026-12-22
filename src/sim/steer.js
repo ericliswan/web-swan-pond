@@ -7,6 +7,7 @@ const TURN = Math.PI / 6;
 const TURNS = [0, 1, -1, 2, -2, 3, -3];
 const WALK = { shortest: 16, longest: 40 };
 const WALK_TRIES = 60;
+const FARTHEST = 60;
 // theres not much water beside the banks, so without this they hardly ever get out
 const AWAY_FROM_BANK = 0.015;
 
@@ -49,6 +50,15 @@ export function pickSpot(pond, random) {
     spot = { x: random() * width, y: random() * cells.length / width };
   } while (!isOpen(pond, spot) || (!stands(pond.zones, spot.x, spot.y + 14) && random() > AWAY_FROM_BANK));
   return spot;
+}
+
+export function nearestOpen(pond, spot, hasRoom) {
+  for (let away = 0; away <= FARTHEST; away += 3) {
+    for (let turn = 0; turn < 16; turn++) {
+      const near = ahead(spot, turn * Math.PI / 8, away);
+      if (isOpen(pond, near, undefined, hasRoom)) return near;
+    }
+  }
 }
 
 export function pickWalk(pond, swan) {

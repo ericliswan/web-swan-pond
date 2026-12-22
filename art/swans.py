@@ -9,13 +9,13 @@ STRIDE = 4
 
 
 class Spr:
-    def __init__(s, w, h):
-        s.w, s.h = w, h
+    def __init__(s, w, h, ox=0, oy=0):
+        s.w, s.h, s.ox, s.oy = w, h, ox, oy
         s.im = Image.new("L", (w * S, h * S), 255)
         s.d = ImageDraw.Draw(s.im)
 
     def poly(s, p, c):
-        s.d.polygon([(x * S, y * S) for x, y in p], fill=I[c])
+        s.d.polygon([((x + s.ox) * S, (y + s.oy) * S) for x, y in p], fill=I[c])
 
     def curve(s, ctrl, c):  # closed catmull-rom
         n = len(ctrl)
@@ -52,6 +52,7 @@ class Spr:
         s.poly(L + R[::-1], c)
 
     def oval(s, x, y, rx, ry, c):
+        x, y = x + s.ox, y + s.oy
         s.d.ellipse([(x - rx) * S, (y - ry) * S, (x + rx) * S, (y + ry) * S], fill=I[c])
 
     def done(s, px={}):
@@ -344,6 +345,42 @@ def dunk(kick=0):
     o = s.done()
     o[WATERLINE + 1 :] = 255
     return o
+
+
+RAISED = {
+    "up": ((15.6, 20.5), (14, 9), (21.5, -1), [(28, -11), (32, -7.6), (34.4, -2.6), (35, 3.4), (34.4, 9.4), (32, 15.4)]),
+    "half": ((15.6, 20.5), (16.6, 11), (26, 5), [(38.6, -1.6), (40, 2.6), (40, 7), (38.4, 11.4), (36, 15), (33, 17.4)]),
+}
+
+
+def raised(s, name, ox=0, oy=0, far=False):
+    """An open wing: feathers fanned out from the front edge, which runs from the shoulder to the wrist."""
+    s.ox, s.oy = s.ox + ox, s.oy + oy
+    root, bend, wrist, tips = RAISED[name]
+    arm = bez(root, bend, wrist)
+    for n, (x, y) in reversed(list(enumerate(tips))):
+        bx, by = arm[-1 - n * (len(arm) - 1) // len(tips)]
+        feather = bez((bx, by), ((bx + x) / 2 - 1, (by + y) / 2 - 1), (x, y))
+        s.tube([(a + 0.6, b + 0.9) for a, b in feather], lambda t: 7 - 4 * t, "s1" if far else "s2")
+        s.tube(feather, lambda t: 6.4 - 4.2 * t, "s2" if far else "s3")
+    s.tube(arm + bez(wrist, wrist, tips[0])[1:-6], lambda t: 5.6 - 2.6 * t, "s3" if far else "s4")
+    s.ox, s.oy = s.ox - ox, s.oy - oy
+
+
+def land(i):
+    """Coming down with the wings up and the feet out in front, then folding them once it is in."""
+    s = Spr(42, 46, 0, 14)
+    name = ("up", "half")[i]
+    raised(s, name, -4, -0.6, far=True)
+    if i == 0:
+        s.poly([(17, 27), (20, 28), (12.4, 31.4), (7.4, 31.2), (7, 29.6), (11.6, 30)], "b1")
+        body(s, 29)
+    else:
+        body(s)
+    neck(s, (13, 24.5), (4.5, 17), (17.5, 13), (11.6, 5.6))
+    raised(s, name)
+    head(s, 10.6, 5)
+    return s.done()
 
 
 def jet(s, x, tip, height, width, colour):
