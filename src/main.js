@@ -13,7 +13,7 @@ import { createSpritePass } from './render/sprite-pass.js';
 import { dropletSprite, legsSprite, shadowOf, splashSprite, swanSprite } from './render/swan-sprite.js';
 import { createWaterPass } from './render/water-pass.js';
 import { loadZones } from './render/zone-map.js';
-import { addSwan, createPond, updatePond } from './sim/pond.js';
+import { addSwan, addSwanAnywhere, createPond, updatePond } from './sim/pond.js';
 import { createRandom } from './sim/random.js';
 import { fits } from './sim/zones.js';
 
@@ -98,6 +98,11 @@ canvas.addEventListener('click', ({ clientX, clientY }) => {
   const x = (clientX - left) * canvas.width / width;
   const y = (clientY - top) * canvas.height / height;
   if (addSwan(pond, toPond(x, y, canvas.width, canvas.height))) hideHint();
+});
+
+window.addEventListener('keydown', ({ key, repeat, ctrlKey, altKey, metaKey }) => {
+  if (![' ', 'Enter'].includes(key) || repeat || ctrlKey || altKey || metaKey) return;
+  if (addSwanAnywhere(pond)) hideHint();
 });
 
 updateWater();

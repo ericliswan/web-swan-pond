@@ -39,6 +39,11 @@ export function addSwan(pond, clicked) {
   return swan;
 }
 
+export function addSwanAnywhere(pond) {
+  const spot = pickSpot(pond, pond.random);
+  return spot && addSwan(pond, spot);
+}
+
 export function updatePond(pond, seconds, night = 0) {
   for (const swan of pond.swans) {
     const wasUnder = isUnder(swan);

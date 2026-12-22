@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addSwan, createPond, updatePond } from '../src/sim/pond.js';
+import { addSwan, addSwanAnywhere, createPond, updatePond } from '../src/sim/pond.js';
 import { createRandom } from '../src/sim/random.js';
 import { distance } from '../src/sim/steer.js';
 import { createSwan } from '../src/sim/swan.js';
@@ -158,6 +158,18 @@ test('clicking rocks, plants or past the edge adds nothing, and a crowded spot u
     assert.ok(fits(zones, swan.x, swan.y) || stands(zones, swan.x, swan.y));
     for (const other of pond.swans.slice(n + 1)) assert.ok(distance(swan, other) > 36);
   });
+});
+
+test('swans added from the keyboard land all over the open water', () => {
+  const pond = createPond(zones, createRandom(1), 0);
+  for (let n = 1; n <= 30; n++) {
+    const swan = addSwanAnywhere(pond);
+    assert.equal(pond.swans.length, n);
+    assert.ok(fits(zones, swan.x, swan.y));
+    for (const other of pond.swans.slice(0, -1)) assert.ok(distance(swan, other) > 36);
+  }
+  const across = pond.swans.map(({ x }) => x);
+  assert.ok(Math.min(...across) < 120 && Math.max(...across) > 360);
 });
 
 test('the 41st swan makes the oldest one fly off, and a full pond keeps going', () => {

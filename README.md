@@ -1,6 +1,6 @@
 # Swan pond
 
-A pixel-art pond that fades into the page around it. Click it to add a swan. It's bright during your day and moody at night.
+A pixel-art pond that fades into the page around it. Click it, or press Space or Enter, to add a swan. It's bright during your day and moody at night.
 
 Live at <https://ericliswan.github.io/web-swan-pond/>.
 
