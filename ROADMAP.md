@@ -28,7 +28,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 
 ## 3. Pixels on screen
 
-- [ ] Set up WebGL2 with a 480x270 index buffer
+- [x] Set up WebGL2 with a 480x270 index buffer
 - [ ] Add the palette pass
 - [ ] Scale by whole numbers and crop to cover the window
 - [ ] Draw the far bank, near bank and grass layers
