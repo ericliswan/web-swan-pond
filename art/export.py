@@ -127,6 +127,12 @@ def icon():
     return enlarged(pal(0)[a], 4)
 
 
+def tab_icon():
+    past = np.maximum(abs(np.arange(45) - 22) - 11.5, 0)
+    inside = np.hypot(past, past[:, None]) <= 11
+    return np.dstack([icon(), enlarged(inside * np.uint8(255), 4)])
+
+
 def noise_tile(seed, start):
     i = np.arange(start, start + 128)
     tile = np.empty((128, 128))
@@ -159,5 +165,7 @@ if __name__ == "__main__":
     save("palette", np.stack([pal(0), pal(1)]))
     (ASSETS / "page.css").write_text(f":root {{ --day-page: {P[-1][1]}; --night-page: {P[-1][2]}; }}\n")
     sprites(scenes)
+    # iphones round this one themselves, see-through corners would go black
     save("icon", icon())
+    save("tab-icon", tab_icon())
     save("noise", noise())
