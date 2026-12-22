@@ -1,6 +1,6 @@
 # Swan pond
 
-A full-screen pixel-art pond where clicking adds a swan. Bright by day, moody at night.
+A pixel-art pond that fades into the page around it, where clicking adds a swan. Bright by day, moody at night.
 
 Read `SPEC.md` for what to build and `ROADMAP.md` for the order. The approved look is `docs/target-day.png` and `docs/target-night.png`.
 

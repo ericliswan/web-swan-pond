@@ -33,6 +33,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 - [x] Scale by whole numbers and crop to cover the window
 - [x] Draw the far bank, near bank and grass layers
 - [x] Handle window resizing and high-density screens
+- [x] Fade the pond into the page instead of filling the screen
 
 **Done when:** the banks look sharp at any window size, over flat teal water.
 
@@ -44,6 +45,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 - [x] Soften the light lines so they stop looking like branches
 - [x] Add wobbling tree reflections
 - [x] Add the foam line along the shore
+- [x] Drift the water as one and drop the light lines
 
 **Done when:** you could happily watch the empty pond for a minute.
 
@@ -103,7 +105,6 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 - [ ] Drift petals across the water
 - [ ] Sway the grass, ferns and cattails
 - [ ] Fill out the bottom of the scene with taller grass and more lilies
-- [ ] Add small random ripples
 - [ ] Add fireflies at night
 
 **Done when:** something small is always moving somewhere.

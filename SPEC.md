@@ -1,12 +1,12 @@
 # Swan pond spec
 
-A full-screen, animated pixel-art pond. Click anywhere and a swan appears, then wanders around and does its own thing. The pond is bright teal during the visitor's day and dark and moody at night.
+An animated pixel-art pond that fades into the page around it. Click it and a swan appears, then wanders around and does its own thing. The pond is bright teal during the visitor's day and dark and moody at night.
 
-The approved look is in `docs/target-day.png` and `docs/target-night.png`. When the site and those pictures disagree, the pictures win, except for the water. The water was redone after they were approved, so follow the Water section below instead.
+The approved look is in `docs/target-day.png` and `docs/target-night.png`. When the site and those pictures disagree, the pictures win, except for the water and the edges of the pond. Both changed after they were approved, so follow the Rendering section below instead.
 
 ## What a visitor sees
 
-1. The pond fills the window. Two swans are already swimming.
+1. The pond sits in the middle of a plain page and fades into it at the edges. The page is cream by day and near black at night. Two swans are already swimming.
 2. A small line of text says "click the pond". It fades after the first click and stays gone on later visits.
 3. Clicking water drops a swan in with a splash. Clicking the bank makes one appear on land. Clicking a rock or thick plants does nothing.
 4. Swans live on their own from there. At 40 swans, the oldest flies away to make room.
@@ -41,11 +41,11 @@ Everything is drawn as **palette numbers**, and colour is only added at the very
 
 1. **Water pass.** A shader fills a small 480x270 buffer (`R8`) with palette numbers.
 2. **Sprite pass.** Banks, lilies, reflections, swans and grass are drawn into the same buffer. Index 255 is transparent, so discard it. Blending stays off.
-3. **Palette pass.** Look up each number in the palette texture and scale up to the screen with nearest-neighbour.
+3. **Palette pass.** Look up each number in the palette texture and scale up to the screen with nearest-neighbour. The edges of the pond fade into the page colour here too, which is the last one in the palette.
 
 Rules:
 
-- Scale by whole numbers only, measured in device pixels. Use the smallest scale that covers the window, then crop evenly.
+- Scale by whole numbers only, measured in device pixels. Use the largest scale that fits the pond in the window and keeps it under 85% of the height. Portrait screens crop the sides, showing at least half the pond, so the swans don't get tiny.
 - Round positions to whole pixels when drawing. Keep decimals in the simulation.
 - Never scale or rotate a sprite. Mirroring is fine.
 - Load index images with colour-space conversion and premultiplied alpha turned off, or the numbers will be corrupted.
@@ -54,10 +54,10 @@ Draw order: water, reflections, ripples, far bank, then lilies and swans sorted 
 
 ### Water
 
-The soft patches of colour come from `water()` in `art/draw.py`, ported to the shader with its random tables exported to a texture. The light and the bank's reflection are drawn only in the shader, so they don't match the stills.
+The soft patches of colour come from `water()` in `art/draw.py`, ported to the shader with its random tables exported to a texture. The movement and the bank's reflection are drawn only in the shader, so they don't match the stills.
 
 - Water updates 10 times a second. Swans move at full frame rate.
-- Light on the water is short, flat dashes in loose clusters, smaller towards the far bank. Each one grows, splits from the middle and fades where it is. They never slide across the screen as one sheet.
+- The whole pond drifts together, as one slow swell. There are no light lines on open water.
 - The far bank is reflected upside down along the shoreline, squashed to about 70% height by skipping rows and drawn in dark water colours, with a ragged lower edge.
 - That reflection wobbles sideways by whole pixels, one row at a time, and more the further it is from the shore.
 - Open water gets a little darker towards the far bank.
@@ -65,7 +65,8 @@ The soft patches of colour come from `water()` in `art/draw.py`, ported to the s
 ### Reflections and ripples
 
 - A swan's reflection is its own sprite, flipped, squashed to about 60% height, shifted sideways in rows and drawn in water colours. Squashing here means skipping rows, so the pixel grid holds.
-- Ripples are flat rings, about 0.36 as tall as they are wide, drawn as broken dashes. They grow and then fade by losing dashes, since there is no transparency.
+- Ripples are flat rings, about 0.36 as tall as they are wide, drawn as broken dashes. They grow while their dashes shrink away, since there is no transparency.
+- A ripple only appears where something makes it, like a swan swimming or landing. Never at random.
 
 ## Day and night
 
@@ -105,7 +106,7 @@ Each swan has a position, a heading (8 directions, drawn as 5 and mirrored), a s
 | leave | both | until off screen | takes off and flies away |
 
 - When a state runs out, pick the next one by weighted chance.
-- Swans steer around rocks, screen edges and each other. They turn one direction step at a time and never snap around.
+- Swans steer around rocks, the faded edges of the pond and each other. They turn one direction step at a time and never snap around.
 - Up-and-down movement is half speed, because the pond is seen at an angle.
 - All randomness comes from a seeded generator passed in, so tests can repeat a run exactly.
 
