@@ -76,7 +76,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 - [x] Add the seeded random generator
 - [x] Add the state machine with glide, paddle and idle
 - [x] Keep swans inside their zones, with tests
-- [ ] Steer around rocks and other swans
+- [x] Steer around rocks and other swans
 - [ ] Add preening
 - [ ] Redraw the dunking swan with a rounder, fluffier bum
 - [ ] Add dunking with droplets

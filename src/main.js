@@ -10,12 +10,12 @@ import { createSpritePass } from './render/sprite-pass.js';
 import { swanSprite } from './render/swan-sprite.js';
 import { createWaterPass } from './render/water-pass.js';
 import { loadZones } from './render/zone-map.js';
+import { createPond, updatePond } from './sim/pond.js';
 import { createRandom } from './sim/random.js';
-import { growRipples, leaveWake } from './sim/ripples.js';
-import { createSwan, updateSwan } from './sim/swan.js';
 
 const WATER_RATE = 10;
 const LONGEST_STEP = 0.1;
+const SWANS = 5;
 const FORCED_TIMES = new Map([['day', 0], ['night', 1]]);
 
 const forcedTime = FORCED_TIMES.get(new URLSearchParams(location.search).get('time'));
@@ -37,8 +37,7 @@ const drawRipples = createRipplePass(gl);
 const drawSprites = createSpritePass(gl, sheet);
 const showScene = createPalettePass(gl, palette, noise);
 
-const swan = createSwan(200, 115, 0, createRandom(Date.now()));
-let ripples = [];
+const pond = createPond(zones, createRandom(Date.now()), SWANS);
 let waterUpdates = 0;
 let nextUpdate = 0;
 let lastFrame;
@@ -50,11 +49,11 @@ function updateWater() {
 }
 
 function drawPond() {
-  const swans = [swanSprite(swan, rects)];
+  const swans = [...pond.swans].sort((a, b) => a.y - b.y).map((swan) => swanSprite(swan, rects));
   scene.bind();
   drawLayer(water.texture);
   drawReflections(swans, waterUpdates / WATER_RATE);
-  drawRipples(ripples);
+  drawRipples(pond.ripples);
   [foam, farBank].forEach(drawLayer);
   drawSprites([...placed, ...swans]);
   [nearBank, frontGrass].forEach(drawLayer);
@@ -69,9 +68,7 @@ function frame(now) {
   }
   const seconds = Math.min((now - (lastFrame ?? now)) / 1000, LONGEST_STEP);
   lastFrame = now;
-  updateSwan(swan, zones, seconds);
-  if (swan.state === 'paddle') leaveWake(ripples, swan);
-  ripples = growRipples(ripples, seconds);
+  updatePond(pond, seconds);
   drawPond();
 }
 

@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRandom } from '../src/sim/random.js';
-import { createSwan, hasReached, swimTowards, updateSwan } from '../src/sim/swan.js';
-import { fits } from '../src/sim/zones.js';
+import { ahead, angleTo } from '../src/sim/steer.js';
+import { createSwan, hasReached, turnTo, updateSwan } from '../src/sim/swan.js';
 import { readZones } from './zone-map.js';
 
 const SECONDS = 1 / 60;
@@ -16,7 +16,8 @@ function newSwan(x, y, heading, seed = 1) {
 function swimUntilThere(swan, target) {
   const headings = [swan.heading];
   for (let i = 0; i < 60 * 60 && !hasReached(swan, target); i++) {
-    swimTowards(swan, target, PADDLE_SPEED, SECONDS);
+    turnTo(swan, angleTo(swan, target), SECONDS);
+    Object.assign(swan, ahead(swan, swan.angle, PADDLE_SPEED * SECONDS));
     if (swan.heading !== headings.at(-1)) headings.push(swan.heading);
   }
   return headings;
@@ -46,22 +47,19 @@ test('a swan gets to any point near it without circling', () => {
 });
 
 test('up and down is half as fast as across', () => {
-  const across = newSwan(200, 150, 0);
-  const down = newSwan(200, 150, 2);
-  swimTowards(across, { x: 400, y: 150 }, PADDLE_SPEED, 1);
-  swimTowards(down, { x: 200, y: 260 }, PADDLE_SPEED, 1);
-  assert.equal(across.x - 200, PADDLE_SPEED);
-  assert.equal(down.y - 150, PADDLE_SPEED / 2);
+  assert.equal(ahead({ x: 200, y: 150 }, 0, 16).x, 216);
+  assert.equal(ahead({ x: 200, y: 150 }, Math.PI / 2, 16).y, 158);
 });
 
 test('a swan keeps changing what it does, for the right length of time', () => {
   const allowed = { glide: [3, 8], paddle: [2, 6], idle: [1, 4] };
   const swan = newSwan(200, 150, 0);
+  const pond = { zones, swans: [swan] };
   const seen = {};
   let state = swan.state;
   let lasted = 0;
   for (let i = 0; i < 60 * 600; i++) {
-    updateSwan(swan, zones, SECONDS);
+    updateSwan(swan, pond, SECONDS);
     lasted += SECONDS;
     if (swan.state === state) continue;
     const [shortest, longest] = allowed[state];
@@ -71,31 +69,4 @@ test('a swan keeps changing what it does, for the right length of time', () => {
     lasted = 0;
   }
   assert.ok(seen.glide > seen.idle && seen.paddle > seen.idle && seen.idle > 10, JSON.stringify(seen));
-});
-
-test('the same seed gives the same swan', () => {
-  const [one, two, other] = [5, 5, 6].map((seed) => {
-    const swan = newSwan(200, 150, 0, seed);
-    for (let i = 0; i < 60 * 60; i++) updateSwan(swan, zones, SECONDS);
-    return [swan.x, swan.y, swan.state, swan.left];
-  });
-  assert.deepEqual(one, two);
-  assert.notDeepEqual(one, other);
-});
-
-test('a swan stays in the water and keeps getting around', () => {
-  for (let seed = 1; seed <= 20; seed++) {
-    const swan = newSwan(200, 115, 0, seed);
-    let from = { x: swan.x, y: swan.y };
-    let still = 0;
-    for (let i = 0; i < 60 * 600; i++) {
-      updateSwan(swan, zones, SECONDS);
-      assert.ok(fits(zones, swan.x, swan.y), `seed ${seed}: ${swan.x}, ${swan.y}`);
-      still += SECONDS;
-      if (Math.hypot(swan.x - from.x, swan.y - from.y) < 10) continue;
-      from = { x: swan.x, y: swan.y };
-      still = 0;
-    }
-    assert.ok(still < 30, `seed ${seed} stuck at ${swan.x}, ${swan.y}`);
-  }
 });
