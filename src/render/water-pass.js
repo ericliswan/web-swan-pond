@@ -23,6 +23,8 @@ const int START_ANGLE = 9;
 const int SPEED = 10;
 const int CELL_POINTS = 13;
 
+const vec2 CELL_SCALE = vec2(0.9, 1.6);
+
 float cell(ivec2 p, int tile) {
   return texelFetch(noise, (p & 127) + ivec2(0, tile * 128), 0).r;
 }
@@ -48,28 +50,16 @@ float layeredNoise(vec2 p, int tile, int layers) {
   return sum / total;
 }
 
-// circles slowly but never leaves its cell, distanceToEdge only looks 1 cell away
+float cellAngle(ivec2 c) {
+  return cell(c, START_ANGLE) * 6.2832 + time * mix(0.35, 0.7, cell(c, SPEED));
+}
+
+// circles slowly but never leaves its cell, lightLine only looks 1 cell away
 vec2 cellPoint(ivec2 c) {
   ivec2 at = (c & 63) + ivec2(0, CELL_POINTS * 128);
   vec2 centre = vec2(texelFetch(noise, at, 0).r, texelFetch(noise, at + ivec2(64, 0), 0).r);
-  float angle = cell(c, START_ANGLE) * 6.2832 + time * mix(0.35, 0.7, cell(c, SPEED));
+  float angle = cellAngle(c);
   return mix(vec2(0.2), vec2(0.8), centre) + 0.2 * vec2(cos(angle), sin(angle));
-}
-
-// 0 on the border between two cells, bigger further in
-float distanceToEdge(vec2 p) {
-  ivec2 home = ivec2(floor(p));
-  float nearest = 9.0;
-  float second = 9.0;
-  for (int y = -1; y <= 1; y++) {
-    for (int x = -1; x <= 1; x++) {
-      ivec2 c = home + ivec2(x, y);
-      float d = distance(vec2(c) + cellPoint(c), p);
-      second = min(second, max(nearest, d));
-      nearest = min(nearest, d);
-    }
-  }
-  return second - nearest;
 }
 
 float depthAt(vec2 pixel) {
@@ -93,22 +83,55 @@ int baseTone(vec2 pixel) {
 // 0 for no line, otherwise LINE1 or the brighter LINE2 in its middle
 int lightLine(vec2 pixel) {
   vec2 pond = pondAt(pixel);
-  vec2 warp = vec2(
-    layeredNoise(pond * 1.1, WARP_X, 2),
-    layeredNoise(pond * 1.1 + vec2(9.0, 0.0), WARP_Y, 2)) - 0.5;
-  float edge = distanceToEdge(pond * vec2(1.05, 1.25) + warp * 1.5);
-  float thickness = (layeredNoise(pond * vec2(0.8, 0.9), THICKNESS, 2) - 0.40) * 0.22
-    * clamp(1.25 - depthAt(pixel) * 0.18, 0.6, 1.2);
-  if (edge < thickness * 0.42 - 0.012) return LINE2;
-  return edge < thickness ? LINE1 : 0;
+  vec2 warp = vec2(layeredNoise(pond * 1.2, WARP_X, 2), layeredNoise(pond * 1.2, WARP_Y, 2)) - 0.5;
+  vec2 p = pond * CELL_SCALE + warp * vec2(1.2, 1.7);
+
+  ivec2 home = ivec2(floor(p));
+  ivec2 cells[3];
+  vec2 away[3];
+  vec3 d = vec3(9.0);
+  for (int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+      ivec2 c = home + ivec2(x, y);
+      vec2 v = p - vec2(c) - cellPoint(c);
+      float l = length(v);
+      if (l < d.x) {
+        d = vec3(l, d.xy);
+        cells[1] = cells[0]; away[1] = away[0];
+        cells[0] = c; away[0] = v;
+      } else if (l < d.y) {
+        d = vec3(d.x, l, d.y);
+        cells[1] = c; away[1] = v;
+      } else if (l < d.z) {
+        d.z = l;
+      }
+    }
+  }
+
+  vec2 slope = away[1] / d.y - away[0] / d.x;
+  vec2 across = vec2(dot(slope, dFdx(p)), dot(slope, dFdy(p)));
+  float pixelsAway = (d.y - d.x) / length(across);
+  float flatness = abs(across.y) / length(across);
+
+  float fade = 0.5 + 0.5 * sin((cellAngle(cells[0]) + cellAngle(cells[1])) * 0.5);
+  float patches = layeredNoise(pond * vec2(0.8, 0.9), THICKNESS, 2);
+  float width = 1.5
+    // thin out where 3 cells meet, otherwise the lines join up and look like branches
+    * smoothstep(0.0, 0.25, d.z - d.y)
+    * smoothstep(0.05, 0.6, fade)
+    * smoothstep(0.3, 0.6, patches)
+    * smoothstep(0.1, 0.8, flatness);
+  if (width < 0.5 || pixelsAway > width) return 0;
+  return pixelsAway < width - 1.0 ? LINE2 : LINE1;
 }
 
 void main() {
   vec2 pixel = floor(gl_FragCoord.xy);
   int tone = baseTone(pixel);
   int line = lightLine(pixel);
+  int lineAbove = lightLine(pixel - vec2(1.0, 2.0));
   if (line > 0) tone = line;
-  else if (lightLine(pixel - vec2(1.0, 2.0)) > 0) tone -= 1;
+  else if (lineAbove > 0) tone -= 1;
   index = vec4(float(tone) / 255.0);
 }`);
 
