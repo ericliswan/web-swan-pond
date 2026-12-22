@@ -69,7 +69,7 @@ function drawPond() {
   [foam, farBank].forEach(drawLayer);
   const splashes = pond.splashes.map((splash) => splashSprite(splash, rects));
   const droplets = pond.droplets.map((droplet) => dropletSprite(droplet, rects));
-  drawSprites([...placed, ...swans.filter(isAfloat), ...splashes, ...droplets]);
+  drawSprites([...placed, ...swans.filter(isAfloat), ...splashes, ...droplets].sort((a, b) => a.depth - b.depth));
   drawLayer(nearBank);
   drawShadows(byDepth.filter((swan, i) => !isAfloat(swan, i)).map(shadowOf), nearBank);
   drawSprites(ashore);

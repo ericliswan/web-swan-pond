@@ -41,6 +41,7 @@ export function swanSprite(swan, rects) {
     rect,
     x: x - rect.w / 2,
     y: y - rect.h + BELOW - rise,
+    depth: y,
     rise,
     flip: FACES_RIGHT.includes(heading),
   };
@@ -59,11 +60,11 @@ export function shadowOf({ x, y, heading, height }) {
 
 export function splashSprite({ kind, x, y, age }, rects) {
   const rect = rects[`${kind}-${Math.floor((age / SPLASH_LASTS) * SPLASH_FRAMES[kind])}`];
-  return { rect, x: x - rect.w / 2, y: y - rect.h + BELOW, flip: false };
+  return { rect, x: x - rect.w / 2, y: y - rect.h + BELOW, depth: y, flip: false };
 }
 
 export function dropletSprite({ x, y, height, size }, rects) {
-  return { rect: rects[`droplet-${size}`], x: x - Math.floor(size / 2), y: y - height, flip: false };
+  return { rect: rects[`droplet-${size}`], x: x - Math.floor(size / 2), y: y - height, depth: y, flip: false };
 }
 
 function pose(swan) {

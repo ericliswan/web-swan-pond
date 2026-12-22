@@ -40,7 +40,12 @@ export async function loadTexture(gl, name, internalFormat, format) {
 export async function loadSprites() {
   const response = await fetch(new URL('../../assets/sprites.json', import.meta.url));
   const { sprites, placed } = await response.json();
-  return { rects: sprites, placed: placed.map(({ sprite, ...spot }) => ({ rect: sprites[sprite], ...spot })) };
+  return { rects: sprites, placed: placed.map(({ sprite, ...spot }) => ({ rect: sprites[sprite], depth: depthOf(spot, sprite, sprites), ...spot })) };
+}
+
+// pads lie flat so nothing hides behind them, but a lotus stands up
+function depthOf({ y }, sprite, sprites) {
+  return sprite === 'lotus' ? y + sprites.lotus.h : y;
 }
 
 export function createProgram(gl, fragment) {
