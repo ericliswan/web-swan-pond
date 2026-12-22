@@ -9,12 +9,12 @@ import { createRipplePass } from './render/ripple-pass.js';
 import { createSpritePass } from './render/sprite-pass.js';
 import { swanSprite } from './render/swan-sprite.js';
 import { createWaterPass } from './render/water-pass.js';
+import { createRandom } from './sim/random.js';
 import { growRipples, leaveWake } from './sim/ripples.js';
-import { PADDLE_SPEED, createSwan, hasReached, swimTowards } from './sim/swan.js';
+import { createSwan, updateSwan } from './sim/swan.js';
 
 const WATER_RATE = 10;
 const LONGEST_STEP = 0.1;
-const ROUTE = [{ x: 380, y: 148 }, { x: 300, y: 205 }, { x: 160, y: 200 }, { x: 130, y: 150 }, { x: 50, y: 150 }, { x: 200, y: 115 }];
 const FORCED_TIMES = new Map([['day', 0], ['night', 1]]);
 
 const forcedTime = FORCED_TIMES.get(new URLSearchParams(location.search).get('time'));
@@ -35,9 +35,8 @@ const drawRipples = createRipplePass(gl);
 const drawSprites = createSpritePass(gl, sheet);
 const showScene = createPalettePass(gl, palette, noise);
 
-const swan = createSwan(200, 115, 0);
+const swan = createSwan(200, 115, 0, createRandom(Date.now()));
 let ripples = [];
-let stop = 0;
 let waterUpdates = 0;
 let nextUpdate = 0;
 let lastFrame;
@@ -68,9 +67,8 @@ function frame(now) {
   }
   const seconds = Math.min((now - (lastFrame ?? now)) / 1000, LONGEST_STEP);
   lastFrame = now;
-  if (hasReached(swan, ROUTE[stop])) stop = (stop + 1) % ROUTE.length;
-  swimTowards(swan, ROUTE[stop], PADDLE_SPEED, seconds);
-  leaveWake(ripples, swan);
+  updateSwan(swan, seconds);
+  if (swan.state === 'paddle') leaveWake(ripples, swan);
   ripples = growRipples(ripples, seconds);
   drawPond();
 }

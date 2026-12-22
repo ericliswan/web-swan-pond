@@ -386,15 +386,39 @@ VIEWS = {
 }
 
 
+def look(sp, other):
+    """The same swan with its head turned, using the head from another view."""
+    neck_x, other_x = (round(np.nonzero(a[NECK] != 255)[0].mean()) for a in (sp, other))
+    turned = sp.copy()
+    turned[:NECK] = np.roll(other, neck_x - other_x, 1)[:NECK]
+    return turned
+
+
+def looks(name):
+    ahead, away = {
+        "back": (swim(), swim()[:, ::-1]),
+        "back-side": (front_side(), back_side()[:, ::-1]),
+        "side": (front(), back_side()),
+        "front-side": (front_side()[:, ::-1], back_side()),
+        "front": (swim(), swim()[:, ::-1]),
+    }[name]
+    view = VIEWS[name][0]()
+    return [look(view, ahead), look(view, away)]
+
+
 if __name__ == "__main__":
     from pathlib import Path
 
     out = Path(__file__).parent / "out"
     out.mkdir(exist_ok=True)
-    poses = [view() for view, _, _ in VIEWS.values()] + [sleep(), dunk(), walk(), black()]
-    sheet = np.full((44, 43 * len(poses)), I["w2"], np.uint8)
-    for i, s in enumerate(poses):
-        cell = sheet[2 : 2 + s.shape[0], 1 + i * 43 : 1 + i * 43 + 42]
-        cell[s != 255] = s[s != 255]
+    rows = (
+        [view() for view, _, _ in VIEWS.values()] + [sleep(), dunk(), walk(), black()],
+        [turned for name in VIEWS for turned in looks(name)],
+    )
+    sheet = np.full((44 * len(rows), 43 * max(map(len, rows))), I["w2"], np.uint8)
+    for row, poses in enumerate(rows):
+        for i, s in enumerate(poses):
+            cell = sheet[2 + row * 44 :, 1 + i * 43 :][: s.shape[0], :42]
+            cell[s != 255] = s[s != 255]
     img = Image.fromarray(pal(0)[sheet])
     img.resize((img.width * 7, img.height * 7), Image.NEAREST).save(out / "swans.png")

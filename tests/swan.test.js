@@ -1,8 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PADDLE_SPEED, createSwan, hasReached, swimTowards } from '../src/sim/swan.js';
+import { createRandom } from '../src/sim/random.js';
+import { createSwan, hasReached, swimTowards, updateSwan } from '../src/sim/swan.js';
 
 const SECONDS = 1 / 60;
+const PADDLE_SPEED = 16;
+
+function newSwan(x, y, heading, seed = 1) {
+  return createSwan(x, y, heading, createRandom(seed));
+}
 
 function swimUntilThere(swan, target) {
   const headings = [swan.heading];
@@ -15,7 +21,7 @@ function swimUntilThere(swan, target) {
 
 test('a swan turns around one step at a time', () => {
   for (const [target, start] of [[{ x: 0, y: 150 }, 0], [{ x: 400, y: 150 }, 4]]) {
-    const headings = swimUntilThere(createSwan(200, 150, start), target);
+    const headings = swimUntilThere(newSwan(200, 150, start), target);
     assert.equal(headings.length, 5);
     assert.equal(headings.at(-1), (start + 4) % 8);
     headings.slice(1).forEach((heading, i) => {
@@ -28,7 +34,7 @@ test('a swan gets to any point near it without circling', () => {
   for (let heading = 0; heading < 8; heading++) {
     for (let x = 160; x <= 240; x += 5) {
       for (let y = 130; y <= 170; y += 5) {
-        const swan = createSwan(200, 150, heading);
+        const swan = newSwan(200, 150, heading);
         swimUntilThere(swan, { x, y });
         assert.ok(hasReached(swan, { x, y }), `heading ${heading} to ${x}, ${y}`);
       }
@@ -37,10 +43,39 @@ test('a swan gets to any point near it without circling', () => {
 });
 
 test('up and down is half as fast as across', () => {
-  const across = createSwan(200, 150, 0);
-  const down = createSwan(200, 150, 2);
+  const across = newSwan(200, 150, 0);
+  const down = newSwan(200, 150, 2);
   swimTowards(across, { x: 400, y: 150 }, PADDLE_SPEED, 1);
   swimTowards(down, { x: 200, y: 260 }, PADDLE_SPEED, 1);
   assert.equal(across.x - 200, PADDLE_SPEED);
   assert.equal(down.y - 150, PADDLE_SPEED / 2);
+});
+
+test('a swan keeps changing what it does, for the right length of time', () => {
+  const allowed = { glide: [3, 8], paddle: [2, 6], idle: [1, 4] };
+  const swan = newSwan(200, 150, 0);
+  const seen = {};
+  let state = swan.state;
+  let lasted = 0;
+  for (let i = 0; i < 60 * 600; i++) {
+    updateSwan(swan, SECONDS);
+    lasted += SECONDS;
+    if (swan.state === state) continue;
+    const [shortest, longest] = allowed[state];
+    assert.ok(lasted > shortest - 0.1 && lasted < longest + 0.1, `${state} for ${lasted} s`);
+    seen[state] = (seen[state] ?? 0) + 1;
+    state = swan.state;
+    lasted = 0;
+  }
+  assert.ok(seen.glide > seen.idle && seen.paddle > seen.idle && seen.idle > 10, JSON.stringify(seen));
+});
+
+test('the same seed gives the same swan', () => {
+  const [one, two, other] = [5, 5, 6].map((seed) => {
+    const swan = newSwan(200, 150, 0, seed);
+    for (let i = 0; i < 60 * 60; i++) updateSwan(swan, SECONDS);
+    return [swan.x, swan.y, swan.state, swan.left];
+  });
+  assert.deepEqual(one, two);
+  assert.notDeepEqual(one, other);
 });
