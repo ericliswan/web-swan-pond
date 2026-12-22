@@ -8,6 +8,7 @@ const FRAME_DISTANCE = 4;
 // a dip with every step, so it rocks from side to side
 const WADDLE = [0, 3, 1, 2];
 const LEGS = 6;
+const SHADOWS = { side: 17, 'front-side': 15, front: 12, 'back-side': 15, back: 12 };
 const LOOKS = [null, 'look-0', null, 'look-1'];
 const LOOK_SECONDS = 0.8;
 const NIBBLES = [0, 1, 0, 1, 0, 1, 1, 1];
@@ -39,6 +40,10 @@ export function legsSprite(swan, rects) {
   const { x, y, rise, flip } = swanSprite(swan, rects);
   const rect = rects[`legs-${VIEWS[heading]}-${speed > 0 ? Math.floor(paddled / FRAME_DISTANCE) % 4 : 'stand'}`];
   return { rect: { ...rect, h: rise < LEGS ? rise : rect.h }, x, y: y + WATERLINE + 1, flip };
+}
+
+export function shadowOf({ x, y, heading }) {
+  return { x: x + 2, y: y + 1, radius: SHADOWS[VIEWS[heading]] };
 }
 
 export function dropletSprite({ x, y, height }, rects) {
