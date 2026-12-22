@@ -7,7 +7,7 @@ const HEADING_SLACK = Math.PI / 6;
 const CLOSE_ENOUGH = 18;
 
 export function createSwan(x, y, heading) {
-  return { x, y, heading, angle: heading * HEADING_STEP, paddled: 0 };
+  return { x, y, heading, angle: heading * HEADING_STEP, paddled: 0, nextRipple: 0 };
 }
 
 export function hasReached(swan, target) {
