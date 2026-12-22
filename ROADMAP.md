@@ -61,7 +61,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 
 - [x] Draw the sprite pass with transparency and mirroring
 - [x] Export the side-view swan and show it on the water
-- [ ] Draw the front, back and two diagonal views
+- [x] Draw the front, back and two diagonal views
 - [ ] Add paddle frames
 - [ ] Move a swan across the pond with smooth turning
 - [ ] Add its reflection
