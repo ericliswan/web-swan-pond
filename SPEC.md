@@ -39,13 +39,13 @@ docs/              the approved stills
 
 Everything is drawn as **palette numbers**, and colour is only added at the very end. This is what makes day and night cheap.
 
-1. **Water pass.** A shader fills a small 480x270 buffer (`R8`) with palette numbers.
+1. **Water pass.** A shader fills a small buffer (`R8`), the size of the pond, with palette numbers.
 2. **Sprite pass.** Banks, lilies, reflections, swans and grass are drawn into the same buffer. Index 255 is transparent, so discard it. Blending stays off.
 3. **Palette pass.** Look up each number in the palette texture and scale up to the screen with nearest-neighbour. The edges of the pond fade into the page colour here too, which is the last one in the palette.
 
 Rules:
 
-- Scale by whole numbers only, measured in device pixels. Use the largest scale that fits the pond in the window and keeps it under 85% of the height. Portrait screens crop the sides, showing at least half the pond, so the swans don't get tiny.
+- Scale by whole numbers only, measured in device pixels. Use the largest scale that fits the pond in the window and keeps it under 85% of the height. There are two ponds, wide (480x270) and tall (240x400). Show whichever one covers more of the window, so phones held upright get the tall one and the swans don't get tiny.
 - Round positions to whole pixels when drawing. Keep decimals in the simulation.
 - Never scale or rotate a sprite. Mirroring is fine.
 - Load index images with colour-space conversion and premultiplied alpha turned off, or the numbers will be corrupted.
@@ -78,7 +78,7 @@ The soft patches of colour come from `water()` in `art/draw.py`, ported to the s
 
 ## Zones
 
-`assets/zones.png` is a hidden 480x270 map:
+Each pond has a hidden map the same size as it, `assets/wide/zones.png` and `assets/tall/zones.png`:
 
 | Value | Meaning | Swans can |
 |---|---|---|
@@ -114,7 +114,7 @@ Each swan has a position, a heading (8 directions, drawn as 5 and mirrored), a s
 
 - 60 frames a second with 40 swans on a mid-range phone.
 - Pause when the tab is hidden, and don't fast-forward on return.
-- Portrait phones need their own taller scene (about 240x430), since a cropped wide scene only shows one or two swans.
+- Portrait phones get their own tall scene (240x400), since a cropped wide scene only shows one or two swans.
 - With reduced motion turned on, water updates twice a second and the plants stay still.
 - Space or Enter adds a swan in a random open spot. The canvas has a text description.
 - If WebGL2 is missing, show the still picture for the time of day.
