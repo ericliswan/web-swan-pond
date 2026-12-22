@@ -264,23 +264,28 @@ def petals(rnd, a):
             a[y, x + 1] = I["k2"]
 
 
+def layers(rnd):
+    far, foam = far_bank(rnd)
+    near, near_foam = near_bank()
+    over(foam, near_foam)
+    return {"foam": foam, "far-bank": far, "near-bank": near, "front-grass": front_grass(rnd)}
+
+
 def build():
     rnd = random.Random(4)
-    far, far_foam = far_bank(rnd)
-    near, near_foam = near_bank()
+    parts = layers(rnd)
     a = water()
-    over(a, far_foam)
-    over(a, near_foam)
-    over(a, far)
+    over(a, parts["foam"])
+    over(a, parts["far-bank"])
     im = Image.fromarray(a)
     pads(im)
     swans(im)
     a = np.array(im)
-    over(a, near)
+    over(a, parts["near-bank"])
     im = Image.fromarray(a)
     put(im, walk(), 408, 240, wl=36, refl=False)
     a = np.array(im)
-    over(a, front_grass(rnd))
+    over(a, parts["front-grass"])
     petals(rnd, a)
     return a
 

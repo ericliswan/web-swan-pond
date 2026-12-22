@@ -17,7 +17,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 ## 2. Art files
 
 - [x] Split the scene script into separate layers: far bank, near bank, front grass
-- [ ] Export layers as palette-number images
+- [x] Export layers as palette-number images
 - [ ] Export the day and night palettes as one small image
 - [ ] Export lily pads, lotuses and petals as sprites
 - [ ] Export the zone map for water, bank and rock
