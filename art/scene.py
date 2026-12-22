@@ -43,11 +43,29 @@ def rings(im, cx, cy, seed, rs=(16, 24, 33), k=0.36):
         waterline(im, cx, cy, r, r * k, seed + n, "line2" if n < 1 else "line1", gap=0.47 + 0.05 * n)
 
 
-def build():
-    rnd = random.Random(4)
-    im = Image.fromarray(water())
+def iswater(v):
+    return v <= I["line2"]
+
+
+def over(a, sp, x=0, y=0):
+    h, w = sp.shape
+    cell = a[y : y + h, x : x + w]
+    cell[sp != 255] = sp[sp != 255]
+
+
+def blank():
+    return Image.new("L", (W, H), I["deep"])
+
+
+def split_foam(im):
+    a = np.array(im)
+    foam = np.where(iswater(a) & (a != I["deep"]), a, 255).astype(np.uint8)
+    return np.where(iswater(a), 255, a).astype(np.uint8), foam
+
+
+def far_bank(rnd):
+    im = blank()
     d = ImageDraw.Draw(im)
-    # far bank ------------------------------------------------------------
     d.polygon([(0, 0)] + [(x, int(shore[x]) - 3) for x in range(W)] + [(W, 0)], fill=I["f0"])
     for lay, (c, h, n, l) in enumerate((("f1", None, 170, 30), ("f2", None, 120, 26), ("f3", "f4", 34, 22))):
         for _ in range(n):
@@ -68,9 +86,7 @@ def build():
                 0.35,
             )
     a = np.array(im)
-    w0 = water()
-    cut = Y >= shore[X] - 3
-    a[cut] = w0[cut]
+    a[Y >= shore[X] - 3] = I["deep"]
     im = Image.fromarray(a)
     # shoreline rocks
     x = -8
@@ -84,10 +100,6 @@ def build():
         x += w * 0.78
         k += 1
     a = np.array(im)
-
-    def iswater(v):
-        return v <= I["line2"]
-
     for x in range(W):  # foam line where rock meets water
         ys = [y for y in range(20, 120) if iswater(a[y, x]) and not iswater(a[y - 1, x])]
         if ys:
@@ -138,56 +150,11 @@ def build():
         (212, -10, 1.75, 32),
     ):
         fern(d, x, y, q, l, ("f4", "f3", "f5") if l > 50 else ("f3", "f2", "f4"))
-    # lilies ---------------------------------------------------------------
-    for x, y, r, rot, kd in (
-        (96, 120, 9, 0.6, 0),
-        (113, 113, 6, 2, 1),
-        (84, 131, 5, 4, 2),
-        (122, 124, 4, 1, 0),
-        (356, 108, 8, 2.4, 0),
-        (372, 115, 11, 0.9, 0),
-        (392, 107, 6, 3.6, 1),
-        (351, 120, 4, 0.2, 2),
-        (405, 118, 4, 5, 0),
-        (52, 186, 19, 0.5, 0),
-        (86, 198, 12, 2.2, 1),
-        (30, 206, 11, 3.7, 0),
-        (74, 212, 7, 5.4, 2),
-        (104, 187, 6, 1, 0),
-        (112, 205, 4, 3, 0),
-        (18, 176, 6, 1.2, 2),
-        (420, 170, 14, 2.5, 0),
-        (447, 181, 17, 0.8, 0),
-        (398, 182, 7, 4, 1),
-        (462, 162, 8, 3.4, 2),
-        (434, 196, 7, 1.2, 0),
-        (205, 96, 4, 1, 1),
-        (214, 99, 3, 2, 0),
-        (255, 232, 8, 0.8, 0),
-        (271, 239, 5, 2.6, 1),
-        (243, 240, 4, 4, 2),
-    ):
-        pad(d, x, y, r, rot, kd)
-    key = {"1": "k1", "2": "k2", "3": "k3", "y": "ye"}
-    for x, y, f in ((42, 172, 0), (441, 166, 1), (366, 102, 0)):
-        stamp(im, LOTUS, key, x, y, f)
-    # swans ----------------------------------------------------------------
-    rings(im, 228, 166, 3, (25, 35, 46, 58))
-    rings(im, 322, 140, 8, (25, 34))
-    rings(im, 170, 136, 12, (23, 31))
-    rings(im, 316, 212, 20, (17, 25, 34, 44))
-    # wake
-    put(im, sleep(), 150, 136, seed=5)
-    put(im, black(), 301, 140, seed=7, flip=True)
-    put(im, swim(), 206, 168, seed=2)
-    put(im, dunk(), 296, 212, seed=9, ref_h=0.4)
-    a = np.array(im)
-    for x, y in ((292, 205), (289, 200), (336, 201), (339, 206), (333, 196), (296, 197)):
-        a[y, x] = I["s4"]
-    im.paste(Image.fromarray(a))
-    for cx, cy in ((150, 232), (262, 118)):
-        rings(im, cx, cy, cx, (4, 8, 13))
-    # near bank ------------------------------------------------------------
+    return split_foam(im)
+
+
+def near_bank():
+    im = blank()
     for i, (x, y, w, h, m) in enumerate(
         (
             (30, 262, 92, 52, 0.9),
@@ -206,9 +173,11 @@ def build():
                 if n > 0.35:
                     a[y - 1, x] = I["line2"] if n > 0.55 else I["line1"]
                 break
-    im = Image.fromarray(a)
-    d = ImageDraw.Draw(im)
-    put(im, walk(), 408, 240, wl=36, refl=False)
+    return split_foam(a)
+
+
+def front_grass(rnd):
+    im = Image.new("L", (W, H), 255)
     d = ImageDraw.Draw(im)
     for lay, (c, h, n) in enumerate((("f1", None, 60), ("f2", "f3", 52), ("f3", "f4", 46), ("f4", "f5", 22))):
         for _ in range(n):
@@ -226,13 +195,93 @@ def build():
                 h if rnd.random() < 0.6 else None,
                 0.16,
             )
-    # drifting petals
+    return np.array(im)
+
+
+PADS = (
+    (96, 120, 9, 0.6, 0),
+    (113, 113, 6, 2, 1),
+    (84, 131, 5, 4, 2),
+    (122, 124, 4, 1, 0),
+    (356, 108, 8, 2.4, 0),
+    (372, 115, 11, 0.9, 0),
+    (392, 107, 6, 3.6, 1),
+    (351, 120, 4, 0.2, 2),
+    (405, 118, 4, 5, 0),
+    (52, 186, 19, 0.5, 0),
+    (86, 198, 12, 2.2, 1),
+    (30, 206, 11, 3.7, 0),
+    (74, 212, 7, 5.4, 2),
+    (104, 187, 6, 1, 0),
+    (112, 205, 4, 3, 0),
+    (18, 176, 6, 1.2, 2),
+    (420, 170, 14, 2.5, 0),
+    (447, 181, 17, 0.8, 0),
+    (398, 182, 7, 4, 1),
+    (462, 162, 8, 3.4, 2),
+    (434, 196, 7, 1.2, 0),
+    (205, 96, 4, 1, 1),
+    (214, 99, 3, 2, 0),
+    (255, 232, 8, 0.8, 0),
+    (271, 239, 5, 2.6, 1),
+    (243, 240, 4, 4, 2),
+)
+LOTUSES = ((42, 172, 0), (441, 166, 1), (366, 102, 0))
+
+
+def pads(im):
+    d = ImageDraw.Draw(im)
+    for p in PADS:
+        pad(d, *p)
+    key = {"1": "k1", "2": "k2", "3": "k3", "y": "ye"}
+    for x, y, f in LOTUSES:
+        stamp(im, LOTUS, key, x, y, f)
+
+
+def swans(im):
+    rings(im, 228, 166, 3, (25, 35, 46, 58))
+    rings(im, 322, 140, 8, (25, 34))
+    rings(im, 170, 136, 12, (23, 31))
+    rings(im, 316, 212, 20, (17, 25, 34, 44))
+    # wake
+    put(im, sleep(), 150, 136, seed=5)
+    put(im, black(), 301, 140, seed=7, flip=True)
+    put(im, swim(), 206, 168, seed=2)
+    put(im, dunk(), 296, 212, seed=9, ref_h=0.4)
     a = np.array(im)
+    for x, y in ((292, 205), (289, 200), (336, 201), (339, 206), (333, 196), (296, 197)):
+        a[y, x] = I["s4"]
+    im.paste(Image.fromarray(a))
+    for cx, cy in ((150, 232), (262, 118)):
+        rings(im, cx, cy, cx, (4, 8, 13))
+
+
+def petals(rnd, a):
     for _ in range(60):
         x, y = rnd.randint(0, W - 3), rnd.randint(72, H - 10)
         if iswater(a[y, x]) and iswater(a[y, x + 1]):
             a[y, x] = I["k3"]
             a[y, x + 1] = I["k2"]
+
+
+def build():
+    rnd = random.Random(4)
+    far, far_foam = far_bank(rnd)
+    near, near_foam = near_bank()
+    a = water()
+    over(a, far_foam)
+    over(a, near_foam)
+    over(a, far)
+    im = Image.fromarray(a)
+    pads(im)
+    swans(im)
+    a = np.array(im)
+    over(a, near)
+    im = Image.fromarray(a)
+    put(im, walk(), 408, 240, wl=36, refl=False)
+    a = np.array(im)
+    over(a, front_grass(rnd))
+    petals(rnd, a)
     return a
 
 

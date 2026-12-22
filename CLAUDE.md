@@ -44,6 +44,6 @@ Ask before pushing, changing the spec, or adding a dependency.
 
 - `draw.py`: palette, noise, water, rocks, ferns, lily pads.
 - `swans.py`: one function per pose, drawn at 8x and reduced to pixels.
-- `scene.py`: puts everything together as one still.
+- `scene.py`: draws the layers and puts them together as one still.
 
-They were written to make a single picture, so the first job in milestone 2 is splitting `scene.py` into layers. Its random generator is shared by everything it draws, so changing the drawing order changes the picture.
+`scene.py` draws each layer on its own, with shore foam kept apart from the banks. Its random generator is shared by everything it draws, so changing the drawing order changes the picture.
