@@ -16,3 +16,4 @@ if __name__ == "__main__":
     rnd = random.Random(4)
     for name, a in layers(rnd).items():
         save(name, a)
+    save("palette", np.stack([pal(0), pal(1)]))
