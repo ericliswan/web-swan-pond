@@ -1,8 +1,8 @@
 import { WIDTH, createProgram } from './gl.js';
+import { SMOOTH_NOISE } from './noise.js';
 
 export function createWaterPass(gl, noise, bank) {
-  const program = createProgram(gl, `
-uniform sampler2D noise;
+  const program = createProgram(gl, `${SMOOTH_NOISE}
 uniform sampler2D bank;
 uniform float time;
 out vec4 index;
@@ -39,19 +39,6 @@ const int REFLECTED[15] = int[](
   ABYSS, ABYSS, DEEP, W1, W2,
   DEEP, W1, W2, W2,
   ABYSS, ABYSS, DEEP, W1, W2, W2);
-
-float cell(ivec2 p, int tile) {
-  return texelFetch(noise, (p & 127) + ivec2(0, tile * 128), 0).r;
-}
-
-float smoothNoise(vec2 p, int tile) {
-  ivec2 i = ivec2(floor(p));
-  vec2 f = smoothstep(0.0, 1.0, fract(p));
-  return mix(
-    mix(cell(i, tile), cell(i + ivec2(1, 0), tile), f.x),
-    mix(cell(i + ivec2(0, 1), tile), cell(i + ivec2(1, 1), tile), f.x),
-    f.y);
-}
 
 float layeredNoise(vec2 p, int tile, int layers) {
   float sum = 0.0;

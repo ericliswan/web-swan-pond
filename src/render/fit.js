@@ -1,7 +1,11 @@
 import { WIDTH, HEIGHT } from './gl.js';
 
+const MOST_OF_THE_HEIGHT = 0.85;
+
 export function fit(width, height) {
-  const scale = Math.max(1, Math.ceil(width / WIDTH), Math.ceil(height / HEIGHT));
+  // tall phones crop the sides, otherwise the swans are tiny
+  const across = width < height ? WIDTH / 2 : WIDTH;
+  const scale = Math.max(1, Math.floor(Math.min(width / across, height * MOST_OF_THE_HEIGHT / HEIGHT)));
   return {
     scale,
     left: Math.floor((WIDTH * scale - width) / 2),

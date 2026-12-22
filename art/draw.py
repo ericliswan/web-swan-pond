@@ -56,6 +56,7 @@ P = [
     ("k2", "#f2a3b9", "#dd6a35"),
     ("k3", "#ffdfe4", "#f5a04a"),
     ("ye", "#ffd65a", "#ffd06a"),
+    ("page", "#f4f0e2", "#060c13"),
 ]
 I = {n: i for i, (n, _, _) in enumerate(P)}
 

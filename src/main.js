@@ -28,7 +28,7 @@ const scene = createIndexBuffer(gl);
 const drawWater = createWaterPass(gl, noise, farBank);
 const drawLayer = createLayerPass(gl);
 const drawSprites = createSpritePass(gl, sheet);
-const showScene = createPalettePass(gl, palette);
+const showScene = createPalettePass(gl, palette, noise);
 
 const swan = createSwan(200, 115, 0);
 let stop = 0;
