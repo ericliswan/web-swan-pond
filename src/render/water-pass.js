@@ -3,6 +3,7 @@ import { WIDTH, createProgram } from './gl.js';
 export function createWaterPass(gl, noise) {
   const program = createProgram(gl, `
 uniform sampler2D noise;
+uniform float time;
 out vec4 index;
 
 const int DEEP = 1;
@@ -18,6 +19,8 @@ const int BASE = 0;
 const int WARP_X = 3;
 const int WARP_Y = 5;
 const int THICKNESS = 7;
+const int START_ANGLE = 9;
+const int SPEED = 10;
 const int CELL_POINTS = 13;
 
 float cell(ivec2 p, int tile) {
@@ -45,9 +48,12 @@ float layeredNoise(vec2 p, int tile, int layers) {
   return sum / total;
 }
 
+// circles slowly but never leaves its cell, distanceToEdge only looks 1 cell away
 vec2 cellPoint(ivec2 c) {
   ivec2 at = (c & 63) + ivec2(0, CELL_POINTS * 128);
-  return vec2(texelFetch(noise, at, 0).r, texelFetch(noise, at + ivec2(64, 0), 0).r);
+  vec2 centre = vec2(texelFetch(noise, at, 0).r, texelFetch(noise, at + ivec2(64, 0), 0).r);
+  float angle = cell(c, START_ANGLE) * 6.2832 + time * mix(0.35, 0.7, cell(c, SPEED));
+  return mix(vec2(0.2), vec2(0.8), centre) + 0.2 * vec2(cos(angle), sin(angle));
 }
 
 // 0 on the border between two cells, bigger further in
@@ -106,8 +112,11 @@ void main() {
   index = vec4(float(tone) / 255.0);
 }`);
 
-  return () => {
+  const time = gl.getUniformLocation(program, 'time');
+
+  return (seconds) => {
     gl.useProgram(program);
+    gl.uniform1f(time, seconds);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, noise);
     gl.drawArrays(gl.TRIANGLES, 0, 3);

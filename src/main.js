@@ -5,6 +5,7 @@ import { createPalettePass } from './render/palette-pass.js';
 import { onResize } from './render/resize.js';
 import { createWaterPass } from './render/water-pass.js';
 
+const WATER_RATE = 10;
 const LAYERS = ['far-bank', 'near-bank', 'front-grass'];
 
 const canvas = document.getElementById('pond');
@@ -19,7 +20,24 @@ const drawWater = createWaterPass(gl, noise);
 const drawLayer = createLayerPass(gl);
 const showScene = createPalettePass(gl, palette);
 
-scene.bind();
-drawWater();
-layers.forEach(drawLayer);
+let waterUpdates = 0;
+let nextUpdate = 0;
+
+function updateWater() {
+  scene.bind();
+  drawWater(waterUpdates / WATER_RATE);
+  layers.forEach(drawLayer);
+  waterUpdates += 1;
+}
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (now < nextUpdate) return;
+  nextUpdate = Math.max(nextUpdate + 1000 / WATER_RATE, now);
+  updateWater();
+  showScene(scene.texture);
+}
+
+updateWater();
 onResize(canvas, () => showScene(scene.texture));
+requestAnimationFrame(frame);
