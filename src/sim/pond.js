@@ -3,7 +3,7 @@ import { createRandom } from './random.js';
 import { growRipples, leaveRings, leaveWake } from './ripples.js';
 import { nearestOpen, pickSpot } from './steer.js';
 import { arrive, createSwan, isPosing, updateSwan } from './swan.js';
-import { WATER, fits, zoneAt } from './zones.js';
+import { BANK, WATER, fits, stands, zoneAt } from './zones.js';
 
 export const SPLASH_LASTS = 0.45;
 
@@ -22,9 +22,11 @@ export function createPond(zones, random, count) {
 }
 
 export function addSwan(pond, clicked) {
-  if (zoneAt(pond.zones, clicked.x, clicked.y) !== WATER) return;
-  const spot = nearestOpen(pond, clicked, fits);
-  if (spot) arrive(spawn(pond, spot, pond.random() < 0.5 ? 0 : 4));
+  const zone = zoneAt(pond.zones, clicked.x, clicked.y);
+  if (zone !== WATER && zone !== BANK) return;
+  const onBank = zone === BANK;
+  const spot = nearestOpen(pond, clicked, onBank ? stands : fits);
+  if (spot) arrive(spawn(pond, spot, pond.random() < 0.5 ? 0 : 4), onBank);
 }
 
 export function updatePond(pond, seconds, night = 0) {
@@ -34,7 +36,7 @@ export function updatePond(pond, seconds, night = 0) {
     updateSwan(swan, pond, seconds, night);
     if (['paddle', 'follow'].includes(swan.state)) leaveWake(pond.ripples, swan);
     if (!wasUnder && isUnder(swan)) hitWater(pond, swan);
-    if (wasUp && swan.height === 0) {
+    if (wasUp && swan.height === 0 && !swan.risen) {
       hitWater(pond, swan);
       leaveRings(pond.ripples, swan);
     }

@@ -26,6 +26,8 @@ const TRAIL = 45;
 const NEARBY = 160;
 const DROP = 28;
 const FALLS_FOR = 0.35;
+const HOP = 7;
+const HOPS_FOR = 0.4;
 
 export function createSwan(x, y, heading, random) {
   const swan = { x, y, heading, angle: heading * HEADING_STEP, speed: 0, side: 1, paddled: 0, nextRipple: 0, risen: 0, height: 0, random };
@@ -33,9 +35,10 @@ export function createSwan(x, y, heading, random) {
   return swan;
 }
 
-export function arrive(swan) {
+export function arrive(swan, onBank) {
   startState(swan, 'arrive');
-  swan.height = DROP;
+  swan.risen = onBank ? 1 : 0;
+  swan.height = heightNow(swan);
 }
 
 export function updateSwan(swan, pond, seconds, night = 0) {
@@ -83,9 +86,11 @@ export function turnTo(swan, angle, seconds) {
   if (Math.abs(off) > HEADING_SLACK) swan.heading = (swan.heading + Math.sign(off) + 8) % 8;
 }
 
-function heightNow({ state, lasts, left }) {
+function heightNow({ state, lasts, left, risen }) {
   if (state !== 'arrive') return 0;
-  return DROP * Math.max(0, 1 - ((lasts - left) / FALLS_FOR) ** 2);
+  const since = lasts - left;
+  if (risen) return HOP * Math.max(0, 1 - (since * 2 / HOPS_FOR - 1) ** 2);
+  return DROP * Math.max(0, 1 - (since / FALLS_FOR) ** 2);
 }
 
 function chooseWay(swan, pond) {

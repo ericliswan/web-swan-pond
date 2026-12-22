@@ -90,7 +90,7 @@ If a box turns out to be two jobs, split it. If a bug turns up later, its fix ge
 
 - [x] Turn a click into a pond position, with tests for cropping
 - [x] Spawn a swan with a splash on water
-- [ ] Spawn a swan with a hop on the bank
+- [x] Spawn a swan with a hop on the bank
 - [ ] Sort swans and lilies by depth
 - [ ] Add the flying-away animation and the 40-swan limit
 - [ ] Add the rare black swan

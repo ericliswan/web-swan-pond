@@ -4,7 +4,7 @@ import { addSwan, createPond, updatePond } from '../src/sim/pond.js';
 import { createRandom } from '../src/sim/random.js';
 import { distance } from '../src/sim/steer.js';
 import { createSwan } from '../src/sim/swan.js';
-import { WATER, fits, stands, wades, zoneAt } from '../src/sim/zones.js';
+import { BLOCKED, fits, stands, wades, zoneAt } from '../src/sim/zones.js';
 import { readZones } from './zone-map.js';
 
 const SECONDS = 1 / 60;
@@ -128,19 +128,33 @@ test('clicking the water drops a swan in with a splash', () => {
   assert.ok(!['arrive', 'preen', 'dunk', 'nap'].includes(swan.state), `${swan.state} straight after landing`);
 });
 
+test('clicking the bank makes a swan hop on the spot without a splash', () => {
+  const pond = createPond(zones, createRandom(1), 0);
+  addSwan(pond, { x: 430, y: 242 });
+  const [swan] = pond.swans;
+  assert.ok(stands(zones, swan.x, swan.y));
+  let highest = 0;
+  while (swan.state === 'arrive') {
+    updatePond(pond, SECONDS);
+    highest = Math.max(highest, swan.height);
+  }
+  assert.ok(highest > 6 && highest < 8, `hopped ${highest} high`);
+  assert.deepEqual([swan.height, pond.splashes, pond.ripples], [0, [], []]);
+});
+
 test('clicking rocks, plants or past the edge adds nothing, and a crowded spot uses the nearest gap', () => {
   const pond = createPond(zones, createRandom(1), 0);
   for (let y = -40; y < 310; y += 7) {
     for (let x = -40; x < 520; x += 7) {
       const before = pond.swans.length;
       addSwan(pond, { x, y });
-      if (pond.swans.length > before) assert.equal(zoneAt(zones, x, y), WATER, `added one at ${x}, ${y}`);
+      if (pond.swans.length > before) assert.notEqual(zoneAt(zones, x, y), BLOCKED, `added one at ${x}, ${y}`);
       pond.swans.length = Math.min(pond.swans.length, 12);
     }
   }
   assert.equal(pond.swans.length, 12);
   pond.swans.forEach((swan, n) => {
-    assert.ok(fits(zones, swan.x, swan.y));
+    assert.ok(fits(zones, swan.x, swan.y) || stands(zones, swan.x, swan.y));
     for (const other of pond.swans.slice(n + 1)) assert.ok(distance(swan, other) > 36);
   });
 });

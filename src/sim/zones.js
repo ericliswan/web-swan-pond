@@ -1,6 +1,6 @@
 export const WATER = 0;
-const BANK = 1;
-const BLOCKED = 2;
+export const BANK = 1;
+export const BLOCKED = 2;
 
 // past here the pond fades into the page
 const EDGE = { left: 42, right: 438, bottom: 238 };

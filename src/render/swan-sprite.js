@@ -20,12 +20,16 @@ const DIP_SECONDS = 0.2;
 const KICK_SECONDS = 0.15;
 const TUCK_SECONDS = 0.4;
 const FOLD_SECONDS = 0.12;
+const FLAP_HEIGHT = 3;
 const SPLASH_FRAMES = { splash: 5, kick: 3 };
 
 const POSES = {
   preen: ({ left }) => `preen-${pick(NIBBLES, left / NIBBLE_SECONDS)}`,
   dunk: (swan) => (fromEnds(swan) < DIP_SECONDS ? 'dip' : `dunk-${pick([0, 1], swan.left / KICK_SECONDS)}`),
-  arrive: ({ height, left }) => (height > 0 ? 'land-0' : left > FOLD_SECONDS ? 'land-1' : 'side-3'),
+  arrive: ({ height, left, risen }) => {
+    if (risen) return height > FLAP_HEIGHT ? 'land-1' : 'side-0';
+    return height > 0 ? 'land-0' : left > FOLD_SECONDS ? 'land-1' : 'side-3';
+  },
   nap: (swan) => (fromEnds(swan) < TUCK_SECONDS ? 'preen-0' : 'sleep'),
 };
 
